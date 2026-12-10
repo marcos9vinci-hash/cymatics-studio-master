@@ -1,0 +1,1228 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Mesa Cimática + Música Transmórfica — Quando a música cria geometria</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        --bg: #f2f3f5;
+        --surface: #ffffff;
+        --surface-2: #e9ebee;
+        --ink: #14161a;
+        --muted: #596069;
+        --line: #d6d9de;
+        --accent: #9a7410;
+        --accent-ink: #7a5c08;
+        --accent-soft: #f3e9c8;
+        --danger: #b3352c;
+        --plate: #101114;
+        --sand: #e8c96a;
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b0c0f;
+          --surface: #15171c;
+          --surface-2: #1d2027;
+          --ink: #eceef1;
+          --muted: #9aa1ab;
+          --line: #2a2e37;
+          --accent: #d9a92c;
+          --accent-ink: #e8c96a;
+          --accent-soft: #2b2410;
+          --danger: #e06a5f;
+          --plate: #08090b;
+          --sand: #e8c96a;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "IBM Plex Sans", system-ui, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+      }
+      .wrap { max-width: 920px; margin: 0 auto; padding: 0 20px 64px; }
+      h1, h2, h3 { font-family: "Archivo", "IBM Plex Sans", sans-serif; line-height: 1.15; margin: 0; }
+      h2 { font-size: clamp(1.5rem, 4.5vw, 2rem); font-weight: 800; letter-spacing: -0.01em; }
+      h3 { font-size: 1.08rem; font-weight: 700; }
+      p { margin: 0 0 12px; }
+      a { color: var(--accent-ink); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+      .mono { font-family: "IBM Plex Mono", monospace; }
+      section { margin-top: 56px; }
+      .sec-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 8px; }
+      .sec-num {
+        font-family: "IBM Plex Mono", monospace; font-size: 0.85rem; font-weight: 600;
+        color: var(--accent-ink); border: 1.5px solid var(--accent); border-radius: 999px;
+        padding: 2px 10px; white-space: nowrap;
+      }
+      .sec-sub { color: var(--muted); max-width: 68ch; }
+      .src { font-size: 0.82rem; color: var(--muted); }
+      .src a { color: var(--muted); }
+
+      /* ---------- Hero ---------- */
+      .hero { padding: 44px 0 8px; }
+      .hero h1 { font-size: clamp(2.4rem, 8vw, 4rem); font-weight: 800; letter-spacing: -0.02em; }
+      .hero .lede { font-size: clamp(1.05rem, 2.6vw, 1.25rem); color: var(--muted); max-width: 62ch; margin-top: 14px; }
+      .hero .meta { font-family: "IBM Plex Mono", monospace; font-size: 0.8rem; color: var(--muted); margin-top: 16px; }
+      .route {
+        margin-top: 28px; background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 22px 22px 10px;
+      }
+      .route h3 { margin-bottom: 14px; }
+      .route ol { margin: 0; padding: 0; list-style: none; counter-reset: route; }
+      .route li { counter-increment: route; display: flex; gap: 14px; padding: 10px 0; border-top: 1px solid var(--line); }
+      .route li:first-of-type { border-top: none; }
+      .route li::before {
+        content: counter(route); font-family: "IBM Plex Mono", monospace; font-weight: 600;
+        color: var(--accent-ink); background: var(--accent-soft); border-radius: 50%;
+        width: 30px; height: 30px; flex: 0 0 30px; display: flex; align-items: center; justify-content: center;
+      }
+      .route .cost { font-family: "IBM Plex Mono", monospace; font-size: 0.85rem; color: var(--accent-ink); white-space: nowrap; }
+
+      /* ---------- Nav ---------- */
+      nav.toc {
+        display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px;
+      }
+      nav.toc a {
+        display: inline-flex; align-items: center; min-height: 38px; padding: 6px 14px;
+        border: 1px solid var(--line); border-radius: 999px; background: var(--surface);
+        color: var(--ink); text-decoration: none; font-size: 0.9rem; font-weight: 500;
+      }
+      nav.toc a:active { background: var(--surface-2); }
+
+      /* ---------- Lab (simulador + gerador) ---------- */
+      .lab {
+        margin-top: 36px; background: var(--plate); color: #eceef1; border-radius: 18px;
+        padding: 22px; border: 1px solid #26282e;
+      }
+      .lab h2 { color: #fff; font-size: 1.35rem; }
+      .lab .lab-sub { color: #9aa1ab; font-size: 0.92rem; margin-top: 6px; }
+      .lab-grid { display: grid; grid-template-columns: 1fr; gap: 22px; margin-top: 18px; }
+      @media (min-width: 760px) { .lab-grid { grid-template-columns: 340px 1fr; } }
+      .plate-box { background: #000; border-radius: 12px; padding: 10px; }
+      canvas#plate { width: 100%; height: auto; display: block; border-radius: 6px; }
+      .freq-read {
+        font-family: "IBM Plex Mono", monospace; font-size: 2rem; font-weight: 600; color: var(--sand);
+        line-height: 1; margin: 4px 0 2px;
+      }
+      .freq-read small { font-size: 1rem; color: #9aa1ab; }
+      .mode-read { font-family: "IBM Plex Mono", monospace; font-size: 0.85rem; color: #9aa1ab; }
+      .lab label { display: block; font-size: 0.85rem; font-weight: 600; color: #c9cdd4; margin: 18px 0 6px; }
+      .lab input[type="range"] { width: 100%; accent-color: var(--sand); height: 36px; }
+      .ticks { display: flex; justify-content: space-between; font-family: "IBM Plex Mono", monospace; font-size: 0.72rem; color: #767c87; margin-top: -4px; }
+      .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+      .presets button, .play-btn {
+        font-family: "IBM Plex Mono", monospace; font-size: 0.85rem; cursor: pointer;
+        border: 1px solid #3a3d45; background: #1b1d22; color: #eceef1; border-radius: 999px;
+        padding: 8px 14px; min-height: 40px;
+      }
+      .presets button:active { background: #26282e; }
+      .play-row { display: flex; align-items: center; gap: 14px; margin-top: 20px; flex-wrap: wrap; }
+      .play-btn {
+        background: var(--sand); color: #14161a; border-color: var(--sand); font-weight: 600;
+        padding: 10px 22px; font-size: 0.95rem;
+      }
+      .play-btn.playing { background: transparent; color: var(--sand); }
+      .vol-wrap { flex: 1 1 160px; }
+      .vol-wrap label { margin-top: 0; }
+      .lab .warn { font-size: 0.82rem; color: #d8b25a; margin-top: 16px; }
+      .lab .note { font-size: 0.82rem; color: #9aa1ab; margin-top: 8px; }
+
+      /* ---------- Transmórfica ---------- */
+      .formula-row { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 14px; }
+      @media (min-width: 760px) { .formula-row { grid-template-columns: 1fr 1fr; } }
+      .formula-box {
+        background: var(--plate); color: #eceef1; border-radius: var(--radius);
+        padding: 20px; border: 1px solid #26282e;
+      }
+      .formula-box .f { font-family: "IBM Plex Mono", monospace; font-size: 1.7rem; font-weight: 600; color: var(--sand); }
+      .formula-box p { color: #c9cdd4; font-size: 0.93rem; margin: 8px 0 0; }
+      .calc { margin-top: 14px; }
+      .calc .calc-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 12px; }
+      @media (min-width: 760px) { .calc .calc-grid { grid-template-columns: 1fr 1fr; } }
+      .calc label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; }
+      .calc input[type="number"] {
+        width: 100%; font-family: "IBM Plex Mono", monospace; font-size: 1.1rem;
+        padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
+        background: var(--surface-2); color: var(--ink);
+      }
+      .calc input[type="range"] { width: 100%; accent-color: var(--accent); height: 36px; }
+      .calc-out { font-family: "IBM Plex Mono", monospace; font-size: 0.95rem; line-height: 1.9; }
+      .calc-out strong { color: var(--accent-ink); font-size: 1.25rem; }
+      .star-lab { background: var(--plate); color: #eceef1; border-radius: 18px; padding: 22px; border: 1px solid #26282e; margin-top: 14px; }
+      .star-lab h3 { color: #fff; }
+      .star-lab .lab-sub { color: #9aa1ab; }
+      .star-grid { display: grid; grid-template-columns: 1fr; gap: 22px; margin-top: 16px; }
+      @media (min-width: 760px) { .star-grid { grid-template-columns: 340px 1fr; } }
+      canvas#star { width: 100%; height: auto; display: block; border-radius: 6px; background: #000; }
+      .star-step-read { font-family: "IBM Plex Mono", monospace; font-size: 0.9rem; color: #9aa1ab; margin-top: 4px; }
+      .star-step-read strong { color: var(--sand); font-size: 1.1rem; }
+      .bridge-table td:first-child { font-weight: 600; }
+
+      /* ---------- Cards / tables ---------- */
+      .card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 20px; margin-top: 14px;
+      }
+      .grid2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+      @media (min-width: 760px) { .grid2 { grid-template-columns: 1fr 1fr; } .grid2 .card { margin-top: 0; } .grid2 { margin-top: 14px; } }
+      .type-card h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+      .tag {
+        font-family: "IBM Plex Mono", monospace; font-size: 0.72rem; font-weight: 600;
+        background: var(--accent-soft); color: var(--accent-ink); border-radius: 999px; padding: 3px 9px; white-space: nowrap;
+      }
+      .pros, .cons { list-style: none; margin: 10px 0 0; padding: 0; font-size: 0.94rem; }
+      .pros li, .cons li { padding-left: 22px; position: relative; margin-bottom: 5px; }
+      .pros li::before { content: "+"; position: absolute; left: 4px; color: #2e7d4f; font-weight: 700; font-family: "IBM Plex Mono", monospace; }
+      .cons li::before { content: "–"; position: absolute; left: 4px; color: var(--danger); font-weight: 700; font-family: "IBM Plex Mono", monospace; }
+      .best { font-size: 0.9rem; color: var(--muted); margin-top: 10px; }
+      .best strong { color: var(--ink); }
+
+      .table-scroll { overflow-x: auto; margin-top: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+      table { border-collapse: collapse; width: 100%; font-size: 0.94rem; min-width: 560px; }
+      th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+      th { font-family: "Archivo", sans-serif; font-size: 0.82rem; letter-spacing: 0.04em; text-transform: uppercase; background: var(--surface-2); }
+      tr:last-child td { border-bottom: none; }
+      td.num, td.price { font-family: "IBM Plex Mono", monospace; }
+      td.num { white-space: nowrap; }
+      .stack-table { min-width: 0; }
+      @media (max-width: 640px) {
+        .stack-table, .stack-table tbody, .stack-table tr, .stack-table td { display: block; width: 100%; }
+        .stack-table thead { display: none; }
+        .stack-table tr { border-bottom: 1px solid var(--line); padding: 8px 0; }
+        .stack-table td { border-bottom: none; padding: 5px 14px; }
+        .stack-table td:first-child { font-weight: 700; font-family: "Archivo", sans-serif; }
+        .stack-table td.num { white-space: normal; }
+        .stack-table tr:last-child { border-bottom: none; }
+      }
+
+      .steps { list-style: none; counter-reset: step; margin: 14px 0 0; padding: 0; }
+      .steps li {
+        counter-increment: step; background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 16px 18px 16px 62px; position: relative; margin-bottom: 10px;
+      }
+      .steps li::before {
+        content: counter(step); position: absolute; left: 16px; top: 14px;
+        font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 1rem;
+        color: var(--accent-ink); background: var(--accent-soft); border-radius: 50%;
+        width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+      }
+      .steps h3 { margin-bottom: 4px; }
+      .steps p { margin: 0; font-size: 0.95rem; }
+
+      .mat-group { margin-top: 16px; }
+      .mat-group h3 { margin-bottom: 6px; }
+      .mat-group ul { margin: 0; padding-left: 20px; font-size: 0.95rem; }
+      .mat-group li { margin-bottom: 5px; }
+
+      .callout {
+        border: 1px solid var(--accent); background: var(--accent-soft); border-radius: var(--radius);
+        padding: 16px 18px; margin-top: 14px; font-size: 0.95rem;
+      }
+      .callout strong { color: var(--accent-ink); }
+      .callout.warnbox { border-color: var(--danger); background: transparent; }
+      .callout.warnbox strong { color: var(--danger); }
+
+      .links-list { list-style: none; margin: 12px 0 0; padding: 0; }
+      .links-list li { padding: 12px 0; border-top: 1px solid var(--line); }
+      .links-list li:first-child { border-top: none; padding-top: 4px; }
+      .links-list .t { font-weight: 600; }
+      .links-list .d { color: var(--muted); font-size: 0.92rem; }
+      .links-list a.url { font-family: "IBM Plex Mono", monospace; font-size: 0.78rem; word-break: break-all; }
+
+      .timeline { margin-top: 14px; border-left: 2px solid var(--line); padding-left: 22px; }
+      .timeline .ev { position: relative; padding-bottom: 18px; }
+      .timeline .ev::before {
+        content: ""; position: absolute; left: -29px; top: 7px; width: 12px; height: 12px;
+        border-radius: 50%; background: var(--accent); border: 2px solid var(--bg);
+      }
+      .timeline .yr { font-family: "IBM Plex Mono", monospace; font-weight: 600; color: var(--accent-ink); }
+      .timeline p { margin: 2px 0 0; font-size: 0.95rem; }
+
+      .open-q { list-style: none; margin: 12px 0 0; padding: 0; }
+      .open-q li { padding: 10px 0 10px 26px; position: relative; border-top: 1px solid var(--line); font-size: 0.95rem; }
+      .open-q li:first-child { border-top: none; }
+      .open-q li::before { content: "?"; position: absolute; left: 2px; top: 10px; font-family: "IBM Plex Mono", monospace; font-weight: 600; color: var(--accent-ink); }
+
+      footer { margin-top: 64px; border-top: 1px solid var(--line); padding-top: 20px; color: var(--muted); font-size: 0.85rem; }
+      footer ul { columns: 1; padding-left: 18px; }
+      @media (min-width: 760px) { footer ul { columns: 2; } }
+      footer li { margin-bottom: 4px; break-inside: avoid; }
+      footer a { color: var(--muted); word-break: break-all; font-size: 0.78rem; font-family: "IBM Plex Mono", monospace; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- ================= HERO ================= -->
+      <header class="hero">
+        <h1>Mesa Cimática + Música Transmórfica</h1>
+        <p class="lede">Dois caminhos para a mesma ideia — <strong>a música cria geometria</strong>. Na mesa cimática, o som vibra uma placa e a areia desenha a figura na hora, pela física da ressonância. Na Música Transmórfica, de <strong>Albery e Thiago Albuquerque</strong>, a forma vira som e o som vira forma por um método matemático: <span class="mono">linha é frequência, ângulo é ritmo</span>. Esta página junta os dois materiais completos: o método dele, com a Estrela de Bach e o Transferidor Harmônico, e o guia de construção da sua mesa — e mostra onde os dois se encontram no seu projeto.</p>
+        <p class="meta">Pesquisa: 10/12/2026 · Fontes citadas em cada seção · Preços em R$ são faixas de busca, não conferidos em loja (ver “Compras no Brasil”) · Material transmórfico: <a href="https://musicatransmorfica.com/">musicatransmorfica.com</a></p>
+
+        <div class="route">
+          <h3>A rota recomendada — do protótipo à mesa definitiva</h3>
+          <ol>
+            <li>
+              <div><strong>Protótipo em 10 minutos.</strong> Alto-falante velho + app de tom gratuito: água rasa sobre o alto-falante (30–60 Hz) ou sal sobre filme plástico esticado (100–1.000 Hz). Valida o conjunto antes de gastar. <span class="cost">R$ 0–50</span></div>
+            </li>
+            <li>
+              <div><strong>Versão definitiva — “Easy Chladni”.</strong> Subwoofer 8″ sem modificar + haste roscada central + chapa metálica 30×30 cm de ~1 mm fixada só no centro. É o guia mais replicado (Instructables) e o projeto principal deste material. <span class="cost">~R$ 250–450</span></div>
+            </li>
+            <li>
+              <div><strong>Versão compacta / exposição.</strong> Transdutor tátil (Dayton TT25-8) sob a placa + Arduino/ESP32 com encoder e tela OLED para varrer e “travar” as frequências de ressonância. <span class="cost">~R$ 500–900</span></div>
+            </li>
+          </ol>
+        </div>
+
+        <nav class="toc" aria-label="Índice">
+          <a href="#lab">Laboratório</a>
+          <a href="#ponte">Onde os dois se encontram</a>
+          <a href="#transmorfica">Música Transmórfica</a>
+          <a href="#regra">Linha = frequência · Ângulo = ritmo</a>
+          <a href="#estrela">A Estrela de Bach</a>
+          <a href="#floresta">Música Viva da Floresta</a>
+          <a href="#obras">Obras e trajetória</a>
+          <a href="#teoria">Teoria e história</a>
+          <a href="#tipos">Tipos de mesa</a>
+          <a href="#construcao">Construção</a>
+          <a href="#compras">Compras no Brasil</a>
+          <a href="#tutoriais">Tutoriais e referências</a>
+          <a href="#aplicacoes">Aplicações criativas</a>
+          <a href="#seguranca">Segurança</a>
+          <a href="#aberto">Perguntas em aberto</a>
+        </nav>
+      </header>
+
+      <!-- ================= LAB ================= -->
+      <section id="lab" class="lab" aria-label="Laboratório interativo">
+        <h2>Laboratório: simulador de placa + gerador de tom</h2>
+        <p class="lab-sub">Arraste a frequência e veja o tipo de figura que emerge numa placa quadrada — e toque o tom senoidal correspondente para testar na sua mesa real. A simulação usa a equação clássica de Chladni (modos n × m): serve para prever o <em>tipo</em> de figura, não para calibrar — cada placa real tem suas próprias ressonâncias.</p>
+        <div class="lab-grid">
+          <div class="plate-box">
+            <canvas id="plate" width="440" height="440" aria-label="Simulação de figura de Chladni numa placa quadrada"></canvas>
+          </div>
+          <div>
+            <div class="freq-read"><span id="freqVal">440</span> <small>Hz</small></div>
+            <div class="mode-read">modo simulado: <span id="modeVal">n 3 × m 5</span> · onda senoidal pura</div>
+            <label for="freq">Frequência (escala logarítmica)</label>
+            <input type="range" id="freq" min="0" max="1000" value="430" step="1" aria-label="Frequência em Hertz" />
+            <div class="ticks"><span>80 Hz</span><span>250</span><span>800</span><span>2.500</span><span>4.000 Hz</span></div>
+            <label>Frequências do vídeo <em>Cymatics</em>, de Nigel Stanford (placa quadrada)</label>
+            <div class="presets">
+              <button type="button" data-f="657">657 Hz</button>
+              <button type="button" data-f="932">932 Hz</button>
+              <button type="button" data-f="1565">1.565 Hz</button>
+              <button type="button" data-f="3592">3.592 Hz</button>
+            </div>
+            <div class="play-row">
+              <button type="button" class="play-btn" id="playBtn">▶ Tocar tom</button>
+              <div class="vol-wrap">
+                <label for="vol">Volume do gerador</label>
+                <input type="range" id="vol" min="0" max="100" value="15" aria-label="Volume do gerador de tom" />
+              </div>
+            </div>
+            <p class="warn">⚠ Comece sempre no volume mínimo e suba devagar. Tons puros contínuos cansam a audição mais que música no mesmo volume — em sessões longas ou acima de ~85–90 dB, use protetor auricular.</p>
+            <p class="note">Na mesa real: varra devagar, em passos de 1–5 Hz. A areia só forma a figura quando você acerta uma ressonância da sua placa — entre ressonâncias, ela apenas “embaralha”.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PONTE ================= -->
+      <section id="ponte">
+        <div class="sec-head"><span class="sec-num">TM</span><h2>Onde os dois se encontram</h2></div>
+        <p class="sec-sub">Cimática e Música Transmórfica partem da mesma intuição — som e forma são a mesma coisa lida de dois jeitos — mas chegam à geometria por vias opostas. Entender a diferença é o que permite juntar os dois no seu projeto.</p>
+        <div class="table-scroll">
+          <table class="stack-table bridge-table">
+            <thead><tr><th></th><th>Mesa cimática (Chladni / Jenny)</th><th>Música Transmórfica (Albery &amp; Thiago Albuquerque)</th></tr></thead>
+            <tbody>
+              <tr><td>Direção</td><td><strong>Som → forma física.</strong> Você aplica uma frequência e a placa responde desenhando.</td><td><strong>Forma ⇄ som.</strong> Você mede uma forma e obtém música — e, ao contrário, pega uma música e extrai a forma escondida nela (“engenharia reversa”).</td></tr>
+              <tr><td>Quem desenha</td><td>A física: ondas estacionárias, nós e antinodos. A areia repousa nas linhas nodais.</td><td>O método: cada comprimento vira frequência (<span class="mono">f = 340/λ</span>) e cada duração vira ângulo no Transferidor Harmônico.</td></tr>
+              <tr><td>A figura</td><td>Depende da <em>sua</em> placa — tamanho, espessura, material e fixação. Não dá para prever sem construir e varrer.</td><td>Depende da <em>partitura ou do objeto medido</em> — a estrela está no ritmo dos violinos de Bach, a melodia está na planta da igreja.</td></tr>
+              <tr><td>Matéria-prima</td><td>Areia, sal, água sobre placa ou membrana vibrada.</td><td>Treliças, plantas de igrejas, flores e folhas — e os cantos dos animais da Amazônia.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">
+          <strong>A junção prática para o seu projeto:</strong> use o método dele para <em>escolher</em> o que tocar na mesa. Meça um comprimento (uma aresta, um desenho, o lado da própria placa) e calcule <span class="mono">f = 340/λ</span> com a calculadora da seção seguinte; transpose por oitavas até a faixa da placa (100–3.000 Hz) e procure essa frequência na varredura. E use a regra ritmo→ângulo ao contrário: desenhe uma figura (uma estrela de 12 pontas, por exemplo), leia os ângulos dela e transforme-os nas durações de uma sequência de tons para tocar na placa. A mesa vira o instrumento que <em>mostra</em> a geometria que o método <em>calcula</em>.
+        </div>
+      </section>
+
+      <!-- ================= TRANSMÓRFICA ================= -->
+      <section id="transmorfica">
+        <div class="sec-head"><span class="sec-num">TM·1</span><h2>Música Transmórfica — o material dele</h2></div>
+        <p class="sec-sub">“Música está em todas as coisas. O método é ouvi-la através e além da forma.” <em>Transmórfico</em> é um neologismo criado pelos autores: “através e além da forma que se percebe”. A Ciência Musical Transmórfica transforma tudo o que existe em sons, ritmos e cultura musical — e faz o caminho inverso: transforma sons e ritmos em objetos e eventos.</p>
+
+        <div class="grid2">
+          <div class="card">
+            <h3>Albery Albuquerque</h3>
+            <p style="font-size:.94rem;margin-top:6px">Compositor, pesquisador, violonista e professor (Educação Artística com habilitação em Música pela UEPA). A origem do método está na adolescência: uma cigarra respondia aos acordes do seu violão na cozinha de casa, e ele passou a praticar imitando os pássaros — até decidir <strong>aprender como o pássaro cria, para criar como ele cria, sem copiá-lo</strong>. Tocou nos anos 1970 no Sol do Meio Dia e venceu a Feira Pixinguinha da Funarte em 1980 com “Encandeado”. Membro da Academia Paraense de Ciência. Sua obra é <strong>patrimônio cultural imaterial do Pará (Lei nº 10.772/2024)</strong>.</p>
+          </div>
+          <div class="card">
+            <h3>Thiago Albuquerque</h3>
+            <p style="font-size:.94rem;margin-top:6px">Pesquisador, compositor, arranjador, tecladista e produtor musical — coautor da Música Transmórfica ao lado de Albery. Criou com ele os conceitos, as regras, os sistemas de composição e as novas linguagens que levaram a pesquisa das vocalizações dos animais até a música arquitetônica, geométrica e cósmica. É ele quem apresenta a <strong>Estrela de Bach</strong> no Reel que viralizou em dezembro de 2026.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Os três princípios e os ramos do método</h3>
+          <p style="margin-top:8px">Os três princípios do transmorfismo são o <strong>Ponto Natural de Interseção</strong>, as <strong>Realidades Simultâneas</strong> e a <strong>Unidade Múltipla</strong>. A partir deles, a pesquisa se divide em ramos:</p>
+          <ul style="margin:8px 0 0;padding-left:20px;font-size:.95rem">
+            <li><strong>Música Universal das Linguagens / Música Viva da Floresta</strong> — a voz falada e as vocalizações dos animais lidas como cultura musical (o ramo reconhecido como vanguarda).</li>
+            <li><strong>Música Anatômica e dos Movimentos</strong> — matrizes musicais na anatomia e no movimento dos corpos.</li>
+            <li><strong>Música Geométrica</strong> — simultaneidade entre música e geometria plana, analítica e espacial. <em>Linha é frequência; ângulo é ritmo.</em></li>
+            <li><strong>Música Arquitetônica</strong> — melodias e harmonias extraídas de flores, folhas, conchas e plantas arquitetônicas.</li>
+            <li><strong>Música Cósmica</strong> — matrizes sonoras na geometria das constelações e nos movimentos dos astros.</li>
+            <li><strong>Música de Partícula, Molecular e Quântica · Música Eletromagnética · Música das Harmonias Medicinais · Transmorfismo na Cabala</strong> — frequências de partículas, pulsos e campos, ressonância aplicada ao corpo e os valores numéricos das letras hebraicas lidos como harmônicos.</li>
+          </ul>
+          <p style="margin-top:10px;font-size:.95rem">Como resume o físico paraense <strong>José Maria Filardo Bassalo</strong>: “A surpreendente concepção transmórfica revela-se ainda mais inusitada e abrangente quando os autores a aplicam através da física e da matemática. Isso é vanguarda, e acredito que indique novos rumos para a educação musical.”</p>
+          <p class="src">Fonte: <a href="https://musicatransmorfica.com/">musicatransmorfica.com — O conceito / Os autores</a></p>
+        </div>
+      </section>
+
+      <!-- ================= REGRA BASE ================= -->
+      <section id="regra">
+        <div class="sec-head"><span class="sec-num">TM·2</span><h2>A regra base — linha é frequência, ângulo é ritmo</h2></div>
+        <p class="sec-sub">A ponte entre forma e som é física elementar, aplicada sem pular etapas. Duas fórmulas sustentam todo o método geométrico:</p>
+
+        <div class="formula-row">
+          <div class="formula-box">
+            <div class="f">f = 340 / λ</div>
+            <p>A frequência é a velocidade do som no ar (340 m/s) dividida pelo comprimento de onda λ, em metros. <strong>Toda aresta medida em metros vira uma frequência</strong> — e toda frequência vira uma nota, transposta por oitavas até a faixa audível. Exemplo do Reel: uma viga de <strong>5,3125 m</strong> → 340 ÷ 5,3125 = <strong>64 Hz = Dó</strong>.</p>
+          </div>
+          <div class="formula-box">
+            <div class="f">f = 1 / T</div>
+            <p>A frequência é o inverso do período. As <strong>figuras rítmicas viram frequências</strong>: semibreve (1 s) = 1 Hz · mínima (1/2 s) = 2 Hz · semínima (1/4 s) = 4 Hz · colcheia = 8 Hz · semicolcheia = 16 Hz · fusa = 32 Hz · <strong>semifusa (1/64 s) = 64 Hz = Dó₁</strong> · tetrafusa = 128 Hz.</p>
+          </div>
+        </div>
+
+        <h3 style="margin-top:26px">O Transferidor Harmônico — duração vira ângulo</h3>
+        <p style="margin-top:6px">O <strong>Transferidor Harmônico</strong> é o instrumento gráfico dos autores: ele associa cada ângulo a uma nota e a uma duração. A volta completa é a semibreve; cada figura vale uma fração dela:</p>
+        <div class="table-scroll">
+          <table class="stack-table">
+            <thead><tr><th>Figura</th><th>Ângulo</th><th>Como sai</th></tr></thead>
+            <tbody>
+              <tr><td>Semibreve</td><td class="num">360°</td><td>A volta completa</td></tr>
+              <tr><td>Mínima</td><td class="num">180°</td><td>Metade da semibreve</td></tr>
+              <tr><td>Semínima</td><td class="num">90°</td><td>Um quarto da volta</td></tr>
+              <tr><td><strong>Tercina de colcheia</strong></td><td class="num"><strong>30°</strong></td><td>Semínima (90°) dividida em 3 — <strong>é a peça-chave da Estrela de Bach</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin-top:10px">Nos slides da pesquisa aparecem os dois sentidos da conversão: na Estrela de Bach, <span class="mono">λ = 170 m</span> dá a nota <strong>Dó</strong> e <span class="mono">λ = 28,333 m</span> dá <span class="mono">f = 12 Hz</span>, nota <strong>Sol</strong>.</p>
+
+        <div class="card calc">
+          <h3>Calculadora transmórfica — de um comprimento à frequência da sua mesa</h3>
+          <p style="font-size:.94rem;margin-top:6px">Digite qualquer comprimento em metros — a aresta de um desenho, o lado da sua placa, uma viga — e veja a frequência por <span class="mono">f = 340/λ</span>, a nota correspondente e a mesma nota transposta por oitavas até a faixa de trabalho da placa de Chladni (100–3.000 Hz), pronta para procurar no laboratório no topo desta página.</p>
+          <div class="calc-grid">
+            <div>
+              <label for="lambda">Comprimento λ (metros)</label>
+              <input type="number" id="lambda" value="5.3125" step="0.0001" min="0.01" />
+              <input type="range" id="lambdaRange" min="-2" max="2.3" step="0.01" value="0.725" aria-label="Comprimento em escala logarítmica" />
+              <p class="src">Arraste para varrer de 0,01 m a ~200 m. O valor inicial é o exemplo do Reel: 5,3125 m.</p>
+            </div>
+            <div class="calc-out" aria-live="polite">
+              <div>f = 340 / λ = <strong id="calcF">64 Hz</strong></div>
+              <div>Período T = 1/f = <span id="calcT">0,0156 s</span></div>
+              <div>Nota mais próxima: <span id="calcNote">Dó</span></div>
+              <div>Na faixa da placa: <span id="calcPlate">512 Hz</span> <span class="src">(transposta por oitavas)</span></div>
+            </div>
+          </div>
+        </div>
+        <p class="src">Fonte: <a href="https://musicatransmorfica.com/">musicatransmorfica.com — Parte II · Música Arquitetônica e Geométrica</a> · Reel “A Estrela de Bach”, <a href="https://www.instagram.com/reel/DgqDtwNsULV/">@thiagoalbuquerque_studioz (Instagram)</a></p>
+      </section>
+
+      <!-- ================= ESTRELA DE BACH ================= -->
+      <section id="estrela">
+        <div class="sec-head"><span class="sec-num">TM·3</span><h2>A Estrela de Bach — a música desenhando</h2></div>
+        <p class="sec-sub">O exemplo do Reel: com as fórmulas da física e o Transferidor Harmônico Básico Temporal, os autores extraíram a forma geométrica escondida no ritmo de <strong>“Jesus, Alegria dos Homens”</strong> (<em>Jesu, Joy of Man's Desiring</em>), de J. S. Bach — uma engenharia reversa: em vez de transformar forma em som, extrair a forma do som.</p>
+
+        <div class="card">
+          <h3>O passo a passo da descoberta</h3>
+          <ol style="margin:10px 0 0;padding-left:22px;font-size:.95rem">
+            <li style="margin-bottom:6px"><strong>Isola-se só o ritmo</strong> — o dos violinos do coral de Bach. Altura e melodia ficam de fora; o que interessa é a sequência de durações.</li>
+            <li style="margin-bottom:6px">Esse ritmo é feito <strong>quase só de tercinas de colcheia</strong>. Pelo Transferidor Harmônico, cada tercina vale <strong>30°</strong> (a semínima de 90° dividida em três).</li>
+            <li style="margin-bottom:6px"><strong>Plota-se ângulo a ângulo:</strong> a cada nota, avança-se 30°. Como 360° ÷ 30° = 12, a figura <strong>fecha uma estrela de 12 pontas que se repete a cada 12 notas</strong>.</li>
+            <li style="margin-bottom:6px">No fim, a <strong>nota longa</strong> (a mínima, de 180° no relato do Reel; o site registra a cauda como <strong>170 m</strong> de comprimento) desenha uma <strong>cauda</strong> saindo da estrela — uma “estrela-cometa”.</li>
+            <li>A leitura dos autores: <strong>12 pontas = 12 apóstolos</strong>, e a estrela com cauda lembra a <strong>Estrela de Belém</strong>. A pergunta que fecha o Reel: “Coincidência? Ou Bach já sabia…?”</li>
+          </ol>
+          <p style="margin-top:10px;font-size:.92rem;color:var(--muted)">Nota de leitura: esta é a interpretação dos autores dentro do método transmórfico — uma leitura artístico-simbólica construída sobre a conversão ritmo→ângulo, apresentada aqui como eles a apresentam. No site, consta ainda uma divergência interna de registro: o texto da Estrela diz que “a semínima vale 180°” numa passagem, enquanto a tabela do Transferidor e o Reel dão semínima = 90° e mínima = 180° — é a tabela (90°/180°) que sustenta a conta dos 30° da tercina.</p>
+        </div>
+
+        <div class="star-lab">
+          <h3>Veja a estrela se desenhar</h3>
+          <p class="lab-sub">Reconstrução didática do processo: cada clique (ou o botão Desenhar) plota a próxima nota como um segmento que gira 30° em relação ao anterior. Na 12ª nota a estrela fecha — e a nota longa final desenha a cauda.</p>
+          <div class="star-grid">
+            <div class="plate-box">
+              <canvas id="star" width="440" height="440" aria-label="Desenho passo a passo da Estrela de Bach: 12 segmentos de 30 graus formando uma estrela, com uma cauda final"></canvas>
+            </div>
+            <div>
+              <div class="star-step-read">nota <strong id="starStep">0</strong> de 13 · tercina de colcheia = 30° por passo</div>
+              <div class="play-row">
+                <button type="button" class="play-btn" id="starPlay">▶ Desenhar a estrela</button>
+                <button type="button" class="play-btn" id="starReset" style="background:transparent;color:var(--sand)">↺ Recomeçar</button>
+              </div>
+              <p class="note" style="margin-top:16px">Desenho esquemático para visualizar o princípio (giro constante de 30° + cauda) — não é a reprodução em escala do gráfico original dos autores, que está no site da pesquisa.</p>
+              <p class="note">Ligação com a sua mesa: uma estrela de 12 pontas é também o tipo de figura que uma placa circular tende a desenhar em ressonâncias de simetria alta. Depois de construir a mesa, procure nas suas anotações de varredura as frequências cuja figura tenha 12 setores — é o ponto onde o desenho dele e a física da sua placa contam a mesma história.</p>
+            </div>
+          </div>
+        </div>
+        <p class="src" style="margin-top:10px">Fontes: <a href="https://musicatransmorfica.com/">musicatransmorfica.com — A Estrela de Bach e a engenharia reversa</a> · <a href="https://www.instagram.com/reel/DgqDtwNsULV/">Reel “A Estrela de Bach” — @thiagoalbuquerque_studioz</a> (07/12/2026)</p>
+      </section>
+
+      <!-- ================= FLORESTA / GEOMETRIA ================= -->
+      <section id="floresta">
+        <div class="sec-head"><span class="sec-num">TM·4</span><h2>Música Viva da Floresta e Geometria Alada</h2></div>
+        <p class="sec-sub">A outra metade do método — e a que deu origem a tudo: cada espécie animal é uma <strong>escola musical</strong> completa, com leis próprias de ritmo, intervalo, tessitura e dinâmica.</p>
+
+        <div class="card">
+          <h3>Cada espécie, uma escola</h3>
+          <p style="margin-top:8px">A linguagem do <strong>Uirapuru-Verdadeiro</strong> é completamente distinta da do <strong>Sabiá-de-Belém</strong>, que nada tem a ver com a da <strong>Onça-Pintada</strong> ou a do <strong>Rouxinol-do-Xingu</strong>. Os sons do animal no habitat não têm compromisso com a musicalidade humana — são livres de qualquer regra, e é exatamente por isso que interessam. “O pássaro não tem sotaque de jazz, de bossa, de baião, de clássico”, diz Albery. As duas normas fundamentais: <strong>não plagiar</strong> as vocalizações e <strong>não deturpar</strong> as linguagens espontâneas — compõe-se <em>na linguagem</em> da espécie, como se compõe uma bossa nova sem plagiar Tom Jobim.</p>
+          <p style="margin-top:8px"><strong>O método de trabalho, em 6 etapas:</strong> (1) gravar e reunir vocalizações, com microfone direcional e bancos de sons de ornitólogos; (2) transcrever cada canto em duas partituras — a <em>sincronizada</em>, fiel ao som real, e a <em>facilitada</em>, em grafia tradicional; (3) mapear os elementos (pulsação, dinâmica, ritmo real, sequências intervalares, <strong>melofórmulas</strong> — a fórmula melódica real da espécie, de onde saem sua escala natural e seu campo harmônico); (4) mapear os efeitos (sons atritados, roncados, percutidos, martelados, assobiados); (5) compor dentro das leis do canto da espécie — o <em>Canto Derivado Imitativo</em>; (6) interpretar com samples, para que a própria voz do animal execute a composição.</p>
+          <p style="margin-top:8px">Além do Sistema Realista, há o Sistema Multigênero Derivado Imitativo Expansivo Repetitivo, o Sistema Híbrido e os <strong>Clavenários</strong> — mostruários que encadeiam várias escolas e sistemas, entremeados por trechos de música humana. Um exemplo de tradução entre linguagens: a melodia de <em>“Yesterday”</em> (Lennon–McCartney) reescrita na linguagem do Uirapuru-Verdadeiro, reconhecível e com o sotaque do pássaro. E há as “chaves místicas”: semelhanças rítmicas e melódicas entre animais de ambientes opostos, como o Frifrió (Peito-de-Aço) e um golfinho. O passo seguinte sonhado pelos autores são os <strong>Instrumentos Ecológicos</strong> — instrumentos ainda por fabricar, com a tessitura de cada animal e sem temperamento, que dependem de patrocínio para existir.</p>
+        </div>
+
+        <div class="grid2">
+          <div class="card">
+            <h3>Geometria Alada — onde as duas partes se encontram</h3>
+            <p style="font-size:.94rem;margin-top:6px">O canto vira partitura (Parte I). A partitura vira geometria pelo Transferidor Harmônico (Parte II). Resultado: <strong>cada espécie desenha uma forma que só ela desenharia</strong> — o tucano faz grades, o bem-te-vi faz arcos, a guariba faz serras, a onça faz um emaranhado denso. Duas espécies podem ter o mesmo andamento e desenhar formas opostas: é essa diferença desenhável que a pesquisa chama de escola musical. É o mesmo gesto da sua mesa — tornar o som visível — feito com régua e transferidor em vez de areia.</p>
+          </div>
+          <div class="card">
+            <h3>Música Geométrica e Arquitetônica</h3>
+            <p style="font-size:.94rem;margin-top:6px">A mesma escuta encontra música numa <strong>treliça de ferro</strong> (a do Mercado de Ferro, em Belém: medem-se os ângulos dos triângulos e o comprimento das arestas, e sai uma partitura), na <strong>planta da nave da Igreja de Santana</strong>, em Belém (comprimentos e ângulos de cada segmento tabulados e extraídos como peça para vários instrumentos), em <strong>flores, folhas e conchas</strong> — e nos ritmos folclóricos: cada ritmo (carimbó, marabaixo, xote bragantino, samba de cacete, retumbão, lundu, banguê) tem sua <strong>“assinatura” geométrica</strong>, a geometria temporal rítmico-angular extraída dos tambores. Comparados lado a lado, os desenhos mostram por que o carimbó e o retumbão soam diferentes antes mesmo de soarem.</p>
+          </div>
+          <div class="card">
+            <h3>O transmorfismo na Cabala</h3>
+            <p style="font-size:.94rem;margin-top:6px">As letras do nome hebraico יהוה valem 10, 5, 6 e 5. Lidas como harmônicos, dão 10 Hz, 5 Hz, 6 Hz e 5 Hz — abaixo da audição humana. Por T = 1/f e pelos ângulos correspondentes (36°, 72°, 60°, 72°), viram a <strong>Melodia Infrassônica do Tetragrama</strong>, que pode ser transposta para a faixa audível.</p>
+          </div>
+          <div class="card">
+            <h3>Por que isso importa — conservação</h3>
+            <p style="font-size:.94rem;margin-top:6px">Se cada espécie é uma escola musical, <strong>uma espécie extinta é uma escola que ninguém chegou a escrever</strong> — um gênero, um repertório e um patrimônio artístico verificável (transcrito, gravado, publicado, estudado em universidades) que se apaga junto. Foi esse o argumento levado à COP30. “A cada árvore tombada, é destruída a casa de um artista.” — Albery Albuquerque. A urgência é prática: transcrever exige o animal vivo, no habitat, no período de canto.</p>
+          </div>
+        </div>
+        <p class="src">Fonte: <a href="https://musicatransmorfica.com/">musicatransmorfica.com — Parte I · Música Viva da Floresta · Geometria Alada · Parte II</a></p>
+      </section>
+
+      <!-- ================= OBRAS ================= -->
+      <section id="obras">
+        <div class="sec-head"><span class="sec-num">TM·5</span><h2>Obras, trajetória e reconhecimento</h2></div>
+
+        <div class="card">
+          <h3>Obra publicada</h3>
+          <ul style="margin:8px 0 0;padding-left:20px;font-size:.95rem">
+            <li><strong><em>Timbres da Natureza Amazônica (Música Experimental)</em> — 20 dez 2000</strong> (Instituto de Artes do Pará): kit com <strong>5 livros + CD duplo</strong> — a tese em forma de entrevista, as partituras sincronizadas e facilitadas dos cantos, as partituras para orquestra e, no encarte, os 58 conceitos e regras.</li>
+            <li><strong><em>Fonte de Clavenários</em> — 15 out 2002</strong> (IAP): a sequência, agora para banda popular executada por músicos profissionais — a “alma humana” acrescentada ao método.</li>
+            <li><strong><em>Música Transmórfica — A Ciência da Arte Aplicada à Arte da Ciência</em> — 2007</strong>: o livro de Albery e Thiago com o quadro teórico completo.</li>
+            <li><strong><em>Amazônia Verde Viva</em> — 2021</strong>: o álbum mais recente, de Albery e Thiago — teclados, violões, flauta, violoncelo e bateria com samples de cachoeira, chuva e trompas. Faixas: “A Flauta e o Curió” (2:47), “Base Rítmica Sabiana” (4:12), “Bom Dia Uirapuru” (4:00), “Clavenário Silvestre” (14:30), “Elementais” (9:27), “O Balanço do Curió” (2:12) e “Oryzoborus” (3:29). Em 2026, virou tema de artigo no NIME, em Londres.</li>
+          </ul>
+        </div>
+
+        <div class="timeline">
+          <div class="ev"><span class="yr">anos 1970</span><p>Albery integra o <strong>Sol do Meio Dia</strong> (1972–73), um dos primeiros grupos de música autoral do Pará — ali o método ganha padrão e modelo.</p></div>
+          <div class="ev"><span class="yr">1980</span><p>“Encandeado” vence a <strong>Feira Pixinguinha</strong> (Funarte), em Belém.</p></div>
+          <div class="ev"><span class="yr">1987</span><p>Início do estudo sistemático das vocalizações animais (segundo o artigo do NIME 2026).</p></div>
+          <div class="ev"><span class="yr">jan 2004</span><p><strong>Documentário da BBC de Londres</strong> (estúdio 3 da Rádio BBC) sobre a nova linguagem musical, com a musicóloga Esvetlana Buktabel; a BBC também produz um vídeo educativo.</p></div>
+          <div class="ev"><span class="yr">2005</span><p>Programação oficial do <strong>Ano do Brasil na França</strong>, com shows e conferências.</p></div>
+          <div class="ev"><span class="yr">2011–2015</span><p>Albery recebe o diploma da <strong>Academia Paraense de Ciência</strong> (2011). Mestados sobre a obra: Emanuel Freitas (UFBA, 2014) comparando Albery e Olivier Messiaen; Diego Carneiro na Universidade de Londres; Valdemir Vinagre Mendes (UFPA, 2015) cria o <strong>INMUI</strong>, instrumento virtual do gênero uirapuru-verdadeiro. Álbum <em>Amazônia Verde Fauna</em> (2015) e show “Som da Mata” no Sesc Boulevard.</p></div>
+          <div class="ev"><span class="yr">2017</span><p><strong>Festival Sonido</strong> no Mercado de Carne do Ver-o-Peso — show eleito pelo site Scream &amp; Yell entre os dez melhores da década no Brasil (2020).</p></div>
+          <div class="ev"><span class="yr">18 nov 2024</span><p><strong>Lei nº 10.772/2024</strong>: as obras musicais de Albery Albuquerque são declaradas <strong>patrimônio cultural imaterial do Estado do Pará</strong> (PL nº 130/2024, do dep. Carlos Bordalo).</p></div>
+          <div class="ev"><span class="yr">20 nov 2025</span><p>Apresentação de <strong>Música Transmórfica da Floresta na Zona Verde da COP30</strong>, em Belém.</p></div>
+          <div class="ev"><span class="yr">jun 2026</span><p>Artigo <em>Listening to Amazônia Verde Viva</em> (Fonseca, T. Albuquerque, A. Albuquerque e Reed — Loughborough University London) apresentado no <strong>NIME 2026, em Londres</strong> (DOI 10.5281/zenodo.20786576). A pesquisa também é referenciada em <em>Nature's Music — The Science of Birdsong</em> (Marler &amp; Slabbekoorn, Elsevier).</p></div>
+        </div>
+
+        <div class="callout">
+          <strong>Projeto em curso — <em>Amazônia — Música da Natureza</em>:</strong> levar a Música Viva da Floresta para orquestra e coro — transcrever e arranjar as três obras do CD <em>Timbres da Natureza Amazônica</em>, formar orquestra e coro capazes de compor na nova linguagem, gravar o CD, aprofundar a pesquisa de campo (começando pelos guaribas, rumo a um dicionário musical ecológico), criar a Escola Infanto-Juvenil de Música da Natureza e fabricar os primeiros Instrumentos Ecológicos.
+        </div>
+        <p class="src">Fonte: <a href="https://musicatransmorfica.com/">musicatransmorfica.com — Obra publicada · Trajetória · Patrimônio · Repercussão</a></p>
+      </section>
+
+      <!-- ================= TEORIA ================= -->
+      <section id="teoria">
+        <div class="sec-head"><span class="sec-num">01</span><h2>Teoria e história</h2></div>
+        <p class="sec-sub">Cimática (do grego <em>kyma</em>, “onda”) é o estudo dos fenômenos vibratórios tornados visíveis: vibra-se uma placa, diafragma ou membrana e as regiões de deslocamento máximo e mínimo aparecem numa camada fina de partículas, pasta ou líquido. O termo foi cunhado pelo médico suíço <strong>Hans Jenny (1904–1972)</strong>.</p>
+
+        <div class="card">
+          <h3>Como o padrão se forma</h3>
+          <p style="margin-top:8px">A placa excitada numa ressonância não vibra como um bloco: ela forma <strong>ondas estacionárias</strong>, com <strong>antinodos</strong> (movimento máximo) e <strong>nós / linhas nodais</strong> (movimento ~zero). A areia ou o sal é arremessado dos antinodos e <strong>repousa nas linhas nodais</strong>, desenhando a figura. Entre uma ressonância e outra, a areia só embaralha.</p>
+          <p>Cada modo de vibração tem frequência própria, determinada por <strong>forma, tamanho, espessura, material e fixação</strong> da placa. Por isso cada placa tem suas frequências — os números de qualquer guia (inclusive os deste) não vão coincidir exatamente com os da sua. Placa quadrada gera figuras angulares, tipo floco de neve/mandala; placa circular gera anéis e simetria radial.</p>
+          <p class="src">Fontes: <a href="https://cymavis.com/learn/diy-cymatics">CymaVis — How to Make Cymatics at Home</a> · <a href="https://1c3d.com/projects/chladni-plate-cymatics-cnc-milled">1c3d — Chladni Plate CNC</a></p>
+        </div>
+
+        <div class="timeline">
+          <div class="ev"><span class="yr">~1630</span><p>Galileu observa padrões em placas vibradas — o precedente mais antigo citado.</p></div>
+          <div class="ev"><span class="yr">8 jul 1680</span><p><strong>Robert Hooke</strong> vê padrões nodais numa placa de vidro com farinha, ao passar o arco de violino pela borda.</p></div>
+          <div class="ev"><span class="yr">1787</span><p><strong>Ernst Chladni (1756–1827)</strong>, músico e físico alemão, sistematiza o experimento em <em>Entdeckungen über die Theorie des Klanges</em>: placa fixada no centro, arco na borda, areia fina. Nasce o nome <strong>“figuras de Chladni”</strong>.</p></div>
+          <div class="ev"><span class="yr">1808–1816</span><p>Napoleão oferece um prêmio pela teoria matemática das placas; <strong>Sophie Germain</strong> vence em 1816 — base da teoria de placas, depois refinada por Kirchhoff.</p></div>
+          <div class="ev"><span class="yr">1831</span><p><strong>Michael Faraday</strong> descobre as <strong>ondas de Faraday</strong> em líquidos vibrados verticalmente — a base da mesa com água.</p></div>
+          <div class="ev"><span class="yr">1967 / 1972</span><p><strong>Hans Jenny</strong> publica <em>Kymatik</em> vol. 1 (1967) e vol. 2 (póstumo, 1972). Troca o arco por oscilador + cristal piezoelétrico sob placas de aço: lia a frequência no mostrador, variava frequência e amplitude durante o experimento e fotografava a transição entre figuras. Usou pós, pastas e líquidos; as imagens lembram mandalas e padrões da natureza.</p></div>
+          <div class="ev"><span class="yr">2002–2006</span><p><strong>Alexander Lauterwasser</strong>, <em>Water Sound Images</em>: água em placas de Petri com osciladores de cristal, com a luz refletindo na superfície.</p></div>
+          <div class="ev"><span class="yr">2014</span><p><strong>Nigel Stanford</strong> lança o vídeo <em>Cymatics</em> — até hoje a referência visual definitiva (ver seção 6).</p></div>
+        </div>
+        <p class="src">Fontes: <a href="https://en.m.wikipedia.org/wiki/Cymatics">Wikipedia — Cymatics</a> · <a href="https://www.edgepedia.org/cymatics">Edgepedia</a> · <a href="https://harmonance.com/resources/cymatics">Harmonance</a></p>
+
+        <div class="callout">
+          <strong>Cuidado com o mito:</strong> cimática é física clássica de ressonância — a onda não “cria” a forma, ela apenas seleciona qual modo da placa ou do líquido é excitado. O famoso relato do “Om” formando um círculo com ponto central é, fisicamente, o modo circular esperado — não evidência mística. Alegações terapêuticas e “frequências sagradas” (432 Hz etc.) não têm respaldo clínico; aparecem neste material apenas como uso artístico/meditativo. <span class="src">Contexto: <a href="https://jamfreeradio.com/what-the-science-really-says-about-cymatics-sound-and-the-shape-of-life/">JamFreeRadio — What the science really says about cymatics</a></span>
+        </div>
+
+        <h3 style="margin-top:26px">Meios e faixas de frequência típicas</h3>
+        <div class="table-scroll">
+          <table class="stack-table">
+            <thead><tr><th>Meio</th><th>Faixa típica</th><th>O que se vê / notas</th></tr></thead>
+            <tbody>
+              <tr><td>Água rasa (prato sobre alto-falante)</td><td class="num">20–100 Hz<br/>(começar 30–60)</td><td>Anéis, grades, estrelas; resposta instantânea. As ondas de Faraday oscilam a <strong>metade</strong> da frequência de excitação.</td></tr>
+              <tr><td>Membrana (filme/balão + sal)</td><td class="num">100–1.000 Hz</td><td>Anéis e raios (simetria circular); dá para excitar com a própria voz/canto.</td></tr>
+              <tr><td>Placa de Chladni (areia/sal)</td><td class="num">100–3.000 Hz</td><td>Figuras mais nítidas. Frequência baixa = poucas linhas, figura simples; alta = muitas células, mandalas detalhadas. Varredura lenta.</td></tr>
+              <tr><td>Sal fino (grão 0,1–0,3 mm)</td><td class="num">400 Hz–4 kHz</td><td>Maior resolução que areia grossa em alta frequência.</td></tr>
+              <tr><td>Amido de milho + água (oobleck)</td><td class="num">baixa freq., alta amplitude</td><td>Fluido não-newtoniano: “dedos”/tentáculos que sobem do alto-falante.</td></tr>
+              <tr><td>Ferrofluido / água com corante</td><td class="num">—</td><td>Efeitos visuais de exposição (ver Nigel Stanford, seção 6).</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="src">Fontes: <a href="https://cymavis.com/learn/diy-cymatics">CymaVis</a> · <a href="https://cymatics.refocus.de/experiments/salt-mandala">Cymatics Lab — Salt Mandala</a> · <a href="https://www.instructables.com/Easy-Chladni-Plate/">Instructables — Easy Chladni Plate</a> (80–250 Hz com subwoofer 8″)</p>
+      </section>
+
+      <!-- ================= TIPOS ================= -->
+      <section id="tipos">
+        <div class="sec-head"><span class="sec-num">02</span><h2>Tipos de mesa / montagem</h2></div>
+        <p class="sec-sub">Sete arquiteturas encontradas nos guias e projetos. A recomendada para o projeto principal é a nº 1; a nº 5 é sua variante que não destrói o alto-falante.</p>
+
+        <div class="grid2">
+          <div class="card type-card">
+            <h3>1. Placa de Chladni sobre alto-falante <span class="tag">RECOMENDADA</span></h3>
+            <p style="font-size:.94rem;margin-top:6px">Chapa metálica fixada no centro ao cone do alto-falante — parafuso colado com epóxi ou haste roscada apoiada no cone — com areia/sal por cima.</p>
+            <ul class="pros"><li>Figuras mais nítidas e fotogênicas</li><li>Construção simples; peças baratas ou reaproveitadas</li></ul>
+            <ul class="cons"><li>Exige placa plana e centro exato</li><li>Tons agudos altos e cansativos</li><li>Areia voa e suja o ambiente</li></ul>
+            <p class="best"><strong>Melhor para:</strong> o projeto principal.</p>
+          </div>
+
+          <div class="card type-card">
+            <h3>2. Transdutor tátil / exciter (bass shaker)</h3>
+            <p style="font-size:.94rem;margin-top:6px">Exciter (bobina sem cone) colado ou aparafusado sob a placa, perto do centro, ligado a um amplificador dedicado.</p>
+            <ul class="pros"><li>Compacto, sem cone para proteger</li><li>Bom para exposição e mesa “produto”</li><li>Acopla bem à placa</li></ul>
+            <ul class="cons"><li>Exciter barato pode faltar força em placa grossa/grande</li><li>Precisa de amp dedicado</li><li>O centro exato é um nó — o exciter rende mais <strong>ligeiramente fora do centro</strong></li></ul>
+            <p class="best"><strong>Melhor para:</strong> mesa de exposição, versão compacta.</p>
+          </div>
+
+          <div class="card type-card">
+            <h3>3. Mesa com água — ondas de Faraday</h3>
+            <p style="font-size:.94rem;margin-top:6px">Prato raso e escuro com poucos milímetros de água sobre o alto-falante, com o cone protegido por plástico.</p>
+            <ul class="pros"><li>Resultado em ~10 minutos</li><li>Movimento contínuo e hipnótico</li><li>Ótimo para filmar</li></ul>
+            <ul class="cons"><li>Água + eletrônica = risco (ver segurança)</li><li>Evapora e respinga</li><li>Padrões menos “geométricos fixos” que a areia</li></ul>
+            <p class="best"><strong>Melhor para:</strong> abertura de show, instalação, vídeo, protótipo.</p>
+          </div>
+
+          <div class="card type-card">
+            <h3>4. Membrana com sal</h3>
+            <p style="font-size:.94rem;margin-top:6px">Filme plástico ou balão esticado como pele de tambor sobre pote/lata, com sal fino por cima, excitado por alto-falante próximo ou pela voz.</p>
+            <ul class="pros"><li>Custo ~zero</li><li>Funciona com voz e música</li><li>Ótimo para crianças e oficinas</li></ul>
+            <ul class="cons"><li>Padrões mais simples (anéis e raios)</li><li>Membrana rasga e afrouxa com o uso</li></ul>
+            <p class="best"><strong>Melhor para:</strong> oficina educativa e primeiro protótipo.</p>
+          </div>
+
+          <div class="card type-card">
+            <h3>5. Subwoofer embaixo, sem modificar <span class="tag">EASY CHLADNI</span></h3>
+            <p style="font-size:.94rem;margin-top:6px">Variante do tipo 1: subwoofer 8″ intacto, haste roscada central apoiada no cone e guia de acrílico nivelado por 4 hastes.</p>
+            <ul class="pros"><li><strong>Não destrói o alto-falante</strong></li><li>É o guia mais replicado (Instructables “Easy”)</li></ul>
+            <ul class="cons"><li>Placa grande (18″ no guia original) pesa e exige subwoofer forte</li><li>Faixa útil estreita (~80–250 Hz)</li></ul>
+            <p class="best"><strong>Melhor para:</strong> primeira construção séria.</p>
+          </div>
+
+          <div class="card type-card">
+            <h3>6. Wave driver / driver mecânico (Make)</h3>
+            <p style="font-size:.94rem;margin-top:6px">Alto-falante desmontado — só ímã + bobina/former — com haste vibratória guiada acoplada direto à placa.</p>
+            <ul class="pros"><li>Acoplamento direto e eficiente em ampla faixa</li></ul>
+            <ul class="cons"><li><strong>Destrói um alto-falante</strong></li><li>Montagem mais trabalhosa e propensa a erro</li></ul>
+            <p class="best"><strong>Melhor para:</strong> quem quer máxima fidelidade de laboratório.</p>
+          </div>
+        </div>
+
+        <div class="card type-card">
+          <h3>7. Arduino / ESP32 + DDS — controle eletrônico</h3>
+          <p style="font-size:.94rem;margin-top:6px">Pode ser combinado a qualquer driver acima: Arduino/ESP32 + potenciômetro ou encoder rotativo + display OLED + módulo DDS (AD9833/AD9850) gerando o seno que vai ao amplificador.</p>
+          <ul class="pros"><li>Varredura precisa (passos de 0,1–1 Hz)</li><li>“Trava” ressonâncias e salva frequências em botões</li><li>Interativo — ideal para exposição</li></ul>
+          <ul class="cons"><li>Arduino Uno <strong>não tem DAC</strong>: não gera seno puro sozinho (usa DDS externo, Max/MSP no PC, ou ESP32)</li><li>Amplificadores fracos tipo LM386/PAM8403 (2×3 W) <strong>não empurram placa grande</strong> — lição do projeto brasileiro do IFSP</li></ul>
+          <p class="best"><strong>Melhor para:</strong> exposição interativa e controle fino de frequência.</p>
+        </div>
+        <p class="src">Fontes: <a href="https://cymavis.com/learn/diy-cymatics">CymaVis</a> · <a href="https://www.instructables.com/Easy-Chladni-Plate/">Instructables — Easy Chladni Plate</a> · <a href="https://www.instructables.com/Make-Sound-Visible-DIY-Chladni-Plate-With-Tunable-">Instructables — Make Sound Visible (Arduino)</a> · <a href="http://comparee.ai/p/chladni-plate">Comparee — projeto IFSP</a></p>
+      </section>
+
+      <!-- ================= CONSTRUÇÃO ================= -->
+      <section id="construcao">
+        <div class="sec-head"><span class="sec-num">03</span><h2>Construção passo a passo</h2></div>
+        <p class="sec-sub">Síntese dos guias CymaVis, Instructables (Easy Chladni) e 1c3d, para a versão recomendada — com as variantes de exciter e de parafuso no cone indicadas onde diferem.</p>
+
+        <div class="callout">
+          <strong>O ponto em que as fontes divergem: espessura da placa.</strong> O consenso para iniciantes é <strong>~1 mm (0,8–1,2 mm)</strong>. Um guia com fresa CNC recomenda placa de <strong>300 mm em alumínio de 3 mm</strong> — mais rígida, frequências mais altas, mas exige bem mais potência. Comece com 1 mm; só vá para 3 mm se tiver exciter/amplificador forte.
+        </div>
+
+        <h3 style="margin-top:26px">Lista completa de materiais</h3>
+
+        <div class="mat-group">
+          <h3>Estrutura e placa</h3>
+          <ul>
+            <li><strong>Chapa metálica 20–30 cm quadrada, ~1 mm</strong> — alumínio, aço ou latão. Alternativa CNC: 300×300 mm em alumínio 3 mm. Evite chapa empenada: qualquer ondulação distorce a simetria. Pintar de preto fosco (spray) dá contraste com o sal claro — opcional, recomendado.</li>
+            <li><strong>Base pesada e estável</strong> — tábua grossa de madeira, bloco ou caixa com peso. A base não pode “caminhar”; só o cone e a placa vibram.</li>
+            <li><strong>Guia de nível (versão Easy):</strong> chapa de acrílico/plexiglass (ou madeira) furada no centro, sustentada por 4 hastes.</li>
+          </ul>
+        </div>
+        <div class="mat-group">
+          <h3>Fixação central</h3>
+          <ul>
+            <li><strong>Haste roscada 1/4″ (~6 mm), ~30 cm</strong> (central) + <strong>4 hastes 3/8″, ~15 cm</strong> (suporte, conforme os furos do alto-falante) — versão Easy. Porcas e arruelas: 2 porcas 1/4″ + 14 porcas 3/8″ no guia original, com arruelas de pressão (lock washers).</li>
+            <li><strong>Alternativa compacta:</strong> standoff roscado de 25 mm (nylon/alumínio) + epóxi bi-componente colado no centro da bobina/cone + parafuso central.</li>
+            <li><strong>Nível de bolha pequeno</strong> — essencial (ver passo 6).</li>
+          </ul>
+        </div>
+        <div class="mat-group">
+          <h3>Driver (quem vibra a placa)</h3>
+          <ul>
+            <li><strong>Subwoofer 8″ usado</strong> (versão Easy), <strong>ou</strong> alto-falante/woofer de 4–6″, <strong>ou</strong> transdutor tátil/exciter (ex.: Dayton TT25-8).</li>
+            <li>Cabo de alto-falante 12 AWG (ou equivalente) e cabo P2 de 3,5 mm.</li>
+          </ul>
+        </div>
+        <div class="mat-group">
+          <h3>Eletrônica</h3>
+          <ul>
+            <li><strong>Amplificador de 20–50 W limpo</strong> — estéreo doméstico, amp de guitarra com entrada auxiliar ou módulo classe D tipo TPA3116 (~50–100 W). Evite amp com distorção: sinal clipado gera harmônicos e embaralha os nós. Para placas pequenas, 5–20 W bastam.</li>
+            <li><strong>Gerador de frequência: gratuito</strong> — app de celular (“Frequency Generator”, “Tone Generator”), site Online Tone Generator ou o gerador aqui no topo desta página. <strong>Sempre onda senoidal.</strong></li>
+            <li>Fonte 12 V adequada ao módulo amp (se usar classe D).</li>
+            <li><strong>Opcional interativo:</strong> Arduino Uno / ESP32 + encoder rotativo + OLED 1,3″ + módulo DDS AD9833 (seno preciso).</li>
+          </ul>
+        </div>
+        <div class="mat-group">
+          <h3>Meio (o que desenha a figura)</h3>
+          <ul>
+            <li><strong>Sal de mesa fino ou areia fina seca</strong> — 200–400 g bastam. Sal de 0,1–0,3 mm dá mais detalhe em alta frequência. Areia de artesanato preta e fina dá contraste sobre metal claro. Semolina/couscous também funcionam (grão maior = menos detalhe).</li>
+            <li>Filme plástico/saco plástico para proteger o cone (versão água) e prato raso escuro para a água.</li>
+          </ul>
+        </div>
+        <div class="mat-group">
+          <h3>Ferramentas</h3>
+          <ul>
+            <li>Furadeira + brocas, serra para metal ou tico-tico, lima, chave, fita métrica, esquadro/régua, lixa, óculos de segurança, cola epóxi.</li>
+          </ul>
+        </div>
+
+        <h3 style="margin-top:30px">Montagem</h3>
+        <ol class="steps">
+          <li><h3>Ache o centro exato da placa</h3><p>Trace as duas diagonais, canto a canto — o cruzamento é o centro. Fure com folga mínima para a haste/parafuso e rebarbe o furo (escareador/lixa) para o parafuso assentar plano. <strong>Qualquer desvio de 1 mm já deixa o padrão torto.</strong></p></li>
+          <li><h3>Monte a base e o suporte</h3><p>Fixe o alto-falante (cone para cima) numa base pesada. Na versão Easy, passe as 4 hastes de suporte pelos furos de montagem do alto-falante, com porca em cima e embaixo, todas na mesma altura (~15 cm acima do alto-falante).</p></li>
+          <li><h3>Instale o guia de acrílico</h3><p>Fure o acrílico nos 4 pontos das hastes + 1 furo central <strong>apenas um pouco maior que a haste central</strong> (ela deve deslizar livre, sem folga). Monte com porca + arruela de pressão + acrílico + arruela + porca em cada haste e nivele os 4 cantos.</p></li>
+          <li><h3>Fixe a placa na haste central</h3><p>Ordem: porca, arruela, placa, arruela, porca. Aperte <strong>só o suficiente para segurar sem folga — não sobre-aperte</strong>: apertar demais muda a condição de contorno e desloca as ressonâncias. Na variante exciter, cole o standoff com epóxi no centro da bobina e aparafuse a placa nele; posicione o exciter <strong>perto, mas não exatamente, do centro</strong> (o centro é nó na maioria dos modos).</p></li>
+          <li><h3>Acople ao alto-falante</h3><p>Passe a haste central pelo furo do acrílico até a ponta <strong>apoiar no centro do cone</strong> (versão Easy: prenda com fita adesiva; depois, epóxi). Na variante parafuso-no-cone, fure com cuidado a tampa central (dust cap), passe o parafuso e aperte com porca + arruela — acoplamento rígido, sem folga: <strong>folga mata o padrão</strong>.</p></li>
+          <li><h3>Nivele a placa</h3><p>Com o nível de bolha sobre a placa, ajuste a altura das hastes de suporte até ela ficar perfeitamente horizontal. <strong>Placa torta = areia escorrendo para um lado e padrão falso.</strong></p></li>
+          <li><h3>Ligue o áudio</h3><p>Celular/PC → cabo P2 → entrada do amplificador → cabo de alto-falante → driver. <strong>Volume no mínimo antes de ligar.</strong></p></li>
+          <li><h3>Espalhe o meio</h3><p>Camada <strong>fina e uniforme</strong> — deve-se ainda ver o metal por baixo. Camada grossa demora a formar o padrão; pouca areia deixa as linhas fracas. Limpe a placa com álcool isopropílico antes: o óleo dos dedos faz o sal grudar.</p></li>
+          <li><h3>Faça a varredura e anote</h3><p>Seno puro, comece em <strong>100 Hz</strong> (subwoofer: 80 Hz; água: 30–60 Hz), volume baixo, e suba <strong>lentamente, em passos de 1–5 Hz</strong>, parando em cada ressonância para a areia assentar. Anote cada frequência + foto do padrão — esse caderno é a calibração da sua placa. Se a areia pular para fora, abaixe o volume.</p></li>
+        </ol>
+
+        <h3 style="margin-top:30px">Erros comuns e calibração</h3>
+        <div class="table-scroll">
+          <table class="stack-table">
+            <thead><tr><th>Sintoma</th><th>Causa provável / correção</th></tr></thead>
+            <tbody>
+              <tr><td>Nenhum padrão</td><td>Você está entre ressonâncias — varra em passos de 1–5 Hz. Alto-falante pequeno não reproduz abaixo de ~100 Hz; volume baixo demais também impede.</td></tr>
+              <tr><td>Areia escorre para um lado</td><td>Placa desnivelada — renivele com o nível de bolha.</td></tr>
+              <tr><td>Grãos voam para fora</td><td>Volume alto demais — reduza até assentarem.</td></tr>
+              <tr><td>Padrão torto / assimétrico</td><td>Centro furado fora do eixo, placa empenada, aperto excessivo ou haste torta.</td></tr>
+              <tr><td>Padrão fraco / embaçado</td><td>Camada grossa demais, sal úmido/aglomerado, placa suja de óleo ou acoplamento com folga.</td></tr>
+              <tr><td>Som distorcido / chiado</td><td>Amp clipando (volume alto ou amp fraco). Use seno puro — nunca onda quadrada ou dente-de-serra.</td></tr>
+              <tr><td>Alto-falante “anda” na mesa</td><td>Base leve demais — fixe com braçadeira/parafuso e adicione peso.</td></tr>
+              <tr><td>Água só respinga</td><td>Água funda demais (use poucos milímetros) e/ou volume alto demais.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="src">Fontes: <a href="https://cymavis.com/learn/diy-cymatics">CymaVis</a> · <a href="https://1c3d.com/projects/chladni-plate-cymatics-cnc-milled">1c3d</a> · <a href="https://www.instructables.com/Easy-Chladni-Plate/">Instructables — Easy Chladni Plate</a> · <a href="https://junkyard.build/categories/art-and-installation/313-chladni-plate-sand-visualizer/">Junkyard — Chladni Plate Sand Visualizer</a></p>
+      </section>
+
+      <!-- ================= COMPRAS ================= -->
+      <section id="compras">
+        <div class="sec-head"><span class="sec-num">04</span><h2>Equipamentos e onde comprar no Brasil</h2></div>
+        <div class="callout warnbox">
+          <strong>Aviso de preço:</strong> os valores abaixo são <strong>faixas aproximadas encontradas via busca em 10/12/2026, não verificadas ao vivo em loja</strong>. Preço de marketplace muda por vendedor, frete e dólar — confira estoque, frete e se o anúncio é nacional ou importado antes de comprar (um mesmo módulo PAM8403 apareceu de R$ 10 a R$ 55 conforme a listagem). Lojas usuais: Mercado Livre, Amazon BR, Magazine Luiza, Shopee, AliExpress (importado) e lojas maker nacionais; chapa metálica em metalúrgica, serralheria ou sucata; ferragem na Leroy Merlin e lojas de material de construção.
+        </div>
+        <div class="table-scroll">
+          <table class="stack-table">
+            <thead><tr><th>Item</th><th>Recomendação</th><th>Faixa aprox. (R$)</th><th>Onde</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Chapa de alumínio 30×30 cm, 1 mm</strong></td><td>Alumínio 1100/5052, corte sob medida em metalúrgica. Referência: ~R$ 50/m² para 1 mm; aço R$ 4–15/kg, alumínio R$ 10–30/kg.</td><td class="price">R$ 30–150 /m² (RJ)</td><td>Metalúrgica, Mercado Livre, sucata</td></tr>
+              <tr><td><strong>Subwoofer / alto-falante 8″</strong></td><td>Usado 8″ (ideal para a Easy) ou novo de 6,5–8″, ~200 W.</td><td class="price">novo ~R$ 200 · usado R$ 0–100</td><td>Mercado Livre, desmanche, som automotivo</td></tr>
+              <tr><td><strong>Transdutor tátil / bass shaker</strong></td><td><strong>Dayton Audio TT25-8 Puck</strong> — o mais citado nos projetos. Listagens vistas: R$ 249,12 no Pix numa, R$ 282,96 noutra.</td><td class="price">R$ 249–308</td><td>Magazine Luiza / marketplace</td></tr>
+              <tr><td><strong>Amplificador</strong></td><td>20–50 W limpo; módulo classe D TPA3116/ZK-MT21, ou amp de guitarra/receiver usado com entrada auxiliar. PAM8403 (2×3 W) só serve para placa pequena.</td><td class="price">PAM8403 R$ 10–12 (importado) · TPA3116 dezenas a ~R$ 150 · amp usado R$ 100–400</td><td>Mercado Livre, Shopee, AliExpress, lojas de eletrônica</td></tr>
+              <tr><td><strong>Gerador de sinal</strong></td><td>App/site gratuito resolve (ver seção 5). Gerador de bancada a partir de ~US$ 30.</td><td class="price">R$ 0 (app) · bancada ~R$ 160+</td><td>Celular/PC</td></tr>
+              <tr><td><strong>Arduino / ESP32 + encoder + OLED</strong></td><td>Uno original passa de R$ 200 (importado R$ 244; RS R$ 511) — <strong>prefira clone nacional</strong>. Encoder + OLED 1,3″: ~R$ 20–50 cada.</td><td class="price">Uno clone R$ 40–70 · ESP32 R$ 35–60</td><td>Mercado Livre, Amazon BR, lojas maker</td></tr>
+              <tr><td><strong>Módulo DDS AD9833</strong></td><td>Para seno preciso com Arduino/ESP32.</td><td class="price">~R$ 20–60 (importado; verificar)</td><td>Shopee/AliExpress, lojas maker</td></tr>
+              <tr><td><strong>Areia fina / sal</strong></td><td>Sal de mesa fino; areia fina de artesanato.</td><td class="price">R$ 5–20</td><td>Supermercado, loja de artesanato</td></tr>
+              <tr><td><strong>Hastes, porcas, arruelas, epóxi, acrílico</strong></td><td>Haste roscada 1/4″ + 3/8″, porcas, epóxi bi-componente.</td><td class="price">R$ 30–80 no total</td><td>Ferragem / Leroy Merlin</td></tr>
+              <tr><td><strong>Fonte 12 V</strong></td><td>Conforme o módulo amp (ex.: 12 V / 3–5 A).</td><td class="price">R$ 30–80</td><td>Lojas de eletrônica</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3>Custo total estimado (sem reaproveitamento)</h3>
+          <ul style="margin:8px 0 0;padding-left:20px">
+            <li>Protótipo água/membrana: <strong class="mono">R$ 0–50</strong></li>
+            <li>Easy Chladni com subwoofer usado: <strong class="mono">~R$ 250–450</strong></li>
+            <li>Versão com transdutor + amp classe D + Arduino/ESP32: <strong class="mono">~R$ 500–900</strong></li>
+            <li>Kit comercial importado (SoundScribe Plus): <strong class="mono">US$ 275 (~R$ 1.500+, sem imposto/frete)</strong> — construir sai 3–5× mais barato; nenhum kit comercial tem revenda nacional verificada.</li>
+          </ul>
+        </div>
+        <p class="src">Fontes de preços (índice de busca, 10/12/2026): <a href="https://achapromo.com.br/produto/placa-amplificadora-de-audio-hnza-pam8403-5v-2-canais-e-4/f10d3148-e259-4916-bcc4-d7e82b0fef56">AchaPromo — PAM8403</a> · <a href="https://www.buscape.com.br/search?prx=true&q=arduino%2Buno%2Br3&page=2">Buscapé — Arduino Uno R3</a> · <a href="https://tecnologiamoderna.com.br/esp32-vs-arduino-uno-qual-escolher-2026/">Tecnologia Moderna — ESP32 vs Arduino Uno</a> · <a href="https://blog.solucoesindustriais.com.br/industria/chapas-metalicas-variedades-precos-aplicacoes/">Soluções Industriais — chapas metálicas</a> · <a href="https://www.autopecasbr.com.br/blog/categorias/artigos/chapa-de-aluminio-preco-tudo-que-voce-precisa-saber">AutoPeças BR — preço da chapa de alumínio</a></p>
+      </section>
+
+      <!-- ================= TUTORIAIS ================= -->
+      <section id="tutoriais">
+        <div class="sec-head"><span class="sec-num">05</span><h2>Tutoriais e referências</h2></div>
+        <p class="sec-sub">Observação da pesquisa: tutoriais em português são escassos — a busca em PT retornou quase só material em inglês, e não foi localizado um tutorial brasileiro completo e bem documentado de mesa cimática (há o projeto do IFSP, citado via fonte secundária, e vídeos curtos). Os guias abaixo são em inglês, com o vocabulário-chave já traduzido nas seções anteriores.</p>
+
+        <h3 style="margin-top:22px">Vídeos — assistir primeiro</h3>
+        <ul class="links-list">
+          <li><span class="t">Nigel Stanford — <em>CYMATICS: Science Vs. Music</em> (2014)</span><br/><span class="d">A referência visual definitiva: experimentos reais, com a música composta depois, a partir das frequências que funcionavam.</span><br/><a class="url" href="https://www.youtube.com/watch?v=Q3oItpVa9fs">youtube.com/watch?v=Q3oItpVa9fs</a> · <a class="url" href="https://nigelstanford.ultrawave.net/cymatics">bastidores e frequências</a></li>
+          <li><span class="t">How to build a Chladni plate</span><br/><span class="d">Construção simples e reação da placa a músicas.</span><br/><a class="url" href="https://www.youtube.com/watch?v=qSfRp-oe8_A">youtube.com/watch?v=qSfRp-oe8_A</a></li>
+          <li><span class="t">My Robot makes Patterns with Salt! — DIY Chladni Plate</span><br/><span class="d">Tutorial passo a passo com a física explicada.</span><br/><a class="url" href="https://www.youtube.com/watch?v=QsoelLnVw98">youtube.com/watch?v=QsoelLnVw98</a></li>
+          <li><span class="t">Making Sound Visible — DIY Chladni Resonance Plate (Arduino + AD9833 + bass shaker)</span><br/><span class="d">A versão Arduino/DDS com encoder e OLED. Link é um Short — busque o título completo no YouTube para o vídeo longo.</span><br/><a class="url" href="https://www.youtube.com/shorts/u3ayCkJKu6I">youtube.com/shorts/u3ayCkJKu6I</a></li>
+        </ul>
+
+        <h3 style="margin-top:26px">Guias escritos e PDFs</h3>
+        <ul class="links-list">
+          <li><span class="t">Easy Chladni Plate — Instructables (6 passos)</span><br/><span class="d">O guia-base deste material: subwoofer 8″ sem modificar, haste central, guia de acrílico.</span><br/><a class="url" href="https://www.instructables.com/Easy-Chladni-Plate/">instructables.com/Easy-Chladni-Plate</a></li>
+          <li><span class="t">Mechanical Wave Driver for Chladni Plate — Instructables</span><br/><span class="d">A versão com driver desmontado (tipo 6).</span><br/><a class="url" href="https://www.instructables.com/id/Mechanical-Wave-Driver-for-Chladni-Plate/?ALLSTEPS">instructables.com/id/Mechanical-Wave-Driver-for-Chladni-Plate</a></li>
+          <li><span class="t">Make: Chladni Plate — Edwin Wise (PDF)</span><br/><span class="d">Driver com a bobina refeita, publicado na revista Make (Audio, 2013).</span><br/><a class="url" href="https://ia601903.us.archive.org/26/items/Audio-2013-02/Chladni-Plate.pdf">ia601903.us.archive.org — Chladni-Plate.pdf</a></li>
+          <li><span class="t">Makezine — os efeitos do vídeo do Nigel Stanford e como construir todos</span><br/><a class="url" href="https://makezine.com/article/craft/the-effects-in-this-video-are-incredible-heres-how-to-build-them-all/">makezine.com</a></li>
+          <li><span class="t">Build a Chladni Plate — CNC (1c3d, 2026)</span><br/><span class="d">A rota da placa de alumínio 300 mm × 3 mm fresada.</span><br/><a class="url" href="https://1c3d.com/projects/chladni-plate-cymatics-cnc-milled">1c3d.com/projects/chladni-plate-cymatics-cnc-milled</a></li>
+          <li><span class="t">How to Make Cymatics at Home — CymaVis (2026)</span><br/><span class="d">Guia geral com os três experimentos (placa, água, membrana) e segurança.</span><br/><a class="url" href="https://cymavis.com/learn/diy-cymatics">cymavis.com/learn/diy-cymatics</a></li>
+          <li><span class="t">Chladni Plate Sand Visualizer — Junkyard</span><br/><a class="url" href="https://junkyard.build/categories/art-and-installation/313-chladni-plate-sand-visualizer/">junkyard.build</a></li>
+          <li><span class="t">How to Easily Make a Device That Sees Sound — Instructables</span><br/><span class="d">Alto-falante vibratório Bluetooth + chapa de ferro 300×300×1 mm e peças impressas em 3D.</span><br/><a class="url" href="https://www.instructables.com/How-to-Easily-Make-a-Device-That-Sees-Sound">instructables.com/How-to-Easily-Make-a-Device-That-Sees-Sound</a></li>
+          <li><span class="t">Make Sound Visible — ESP32 + OLED + PAM8403 (Instructables, 2026)</span><br/><a class="url" href="https://www.instructables.com/Make-Sound-Visible-DIY-Chladni-Plate-With-Tunable-">instructables.com/Make-Sound-Visible-DIY-Chladni-Plate-With-Tunable-</a></li>
+          <li><span class="t">How to Construct a Personal Chladni Plate — UBC (PHYS 420)</span><br/><a class="url" href="https://phys420.phas.ubc.ca/p420_2020/jkchae/Build.html">phys420.phas.ubc.ca</a></li>
+          <li><span class="t">Cymatics Lab — Starter Kit e Salt Mandala</span><br/><span class="d">Listas de materiais com preços em US$ e o experimento do sal.</span><br/><a class="url" href="https://cymatics.refocus.de/kits/starter-kit">cymatics.refocus.de/kits/starter-kit</a> · <a class="url" href="https://cymatics.refocus.de/experiments/salt-mandala">/experiments/salt-mandala</a></li>
+        </ul>
+
+        <h3 style="margin-top:26px">Arduino, GitHub e fóruns</h3>
+        <ul class="links-list">
+          <li><span class="t">Cymatics Sounder — Arduino Uno + potenciômetro + Max/MSP</span><br/><span class="d">O potenciômetro mapeia 0–1023 para a frequência enviada via serial ao Max; como o Uno não tem DAC, o seno é gerado no PC.</span><br/><a class="url" href="https://github-wiki-see.page/m/shmoodles/mtec2250/wiki/Cymatics-Sounder">github-wiki-see.page/m/shmoodles/mtec2250 — Cymatics Sounder</a></li>
+          <li><span class="t">Visual Beats — WUSTL (ESE205)</span><br/><span class="d">Botões com frequências fixas; placa de alumínio 12×12″ × 0,063″.</span><br/><a class="url" href="https://classes.engineering.wustl.edu/ese205/core/?title=Visual_Beats">classes.engineering.wustl.edu — Visual Beats</a></li>
+          <li><span class="t">Arduino Forum — Chladni wave with Arduino (AD9850 + encoder + LCD)</span><br/><span class="d">Faixa de trabalho de 100–1.200 Hz.</span><br/><a class="url" href="https://forum.arduino.cc/t/chladnie-wave-with-arduino/472362">forum.arduino.cc/t/chladnie-wave-with-arduino</a></li>
+          <li><span class="t">Projeto brasileiro IFSP</span><br/><span class="d">Amplificador classe AB + firmware Arduino DDS; a lição registrada é que o LM386 não empurra a placa. Citado e resumido via Comparee — o repositório (“P07Bueno / IFSP”) não foi verificado diretamente; localize-o no GitHub antes de usar (sem licença declarada).</span><br/><a class="url" href="http://comparee.ai/p/chladni-plate">comparee.ai/p/chladni-plate</a></li>
+        </ul>
+        <p>Não existe um repositório GitHub “oficial” ou mantido de mesa cimática — é um experimento clássico de física, não um projeto de software. Os melhores recursos são os Instructables e a Make acima.</p>
+
+        <h3 style="margin-top:26px">Simuladores online (gratuitos)</h3>
+        <p class="sec-sub" style="margin-bottom:4px">Para testar frequências e prever o tipo de figura antes de construir. Aviso dos próprios simuladores: o padrão de uma dada frequência <strong>não vai coincidir com a sua placa real</strong> (as equações são simplificadas) — servem para aprender, não para calibrar.</p>
+        <ul class="links-list">
+          <li><span class="t">CymaVis Chladni Plate Simulator</span><br/><span class="d">Slider de 20–5.000 Hz, entrada por microfone e arquivo de áudio, exporta PNG/vídeo.</span><br/><a class="url" href="https://cymavis.com/chladni">cymavis.com/chladni</a></li>
+          <li><span class="t">Sand Plate — Ardinon</span><br/><span class="d">Você canta/assobia e a areia virtual responde; 91 modos, 50–3.000 Hz, com lição guiada.</span><br/><a class="url" href="https://www.ardinon.com/">ardinon.com</a></li>
+          <li><span class="t">SacredForm Cymatics</span><br/><span class="d">Placa, água, sala e 3D; voz e afinações 440/432 Hz.</span><br/><a class="url" href="https://sacredform.app/cymatics">sacredform.app/cymatics</a></li>
+          <li><span class="t">AllTools Chladni Plate Simulator</span><br/><span class="d">Modos n/m com 5.000 grãos de areia virtuais.</span><br/><a class="url" href="https://alltools.dev/tools/visualizations/chladni-plate/">alltools.dev/tools/visualizations/chladni-plate</a></li>
+          <li><span class="t">Online Tone Generator</span><br/><span class="d">Seno puro gratuito no navegador — o gerador usado no guia Easy Chladni.</span><br/><a class="url" href="https://plasticity.szynalski.com">plasticity.szynalski.com</a></li>
+          <li><span class="t">Tone Generator — FrequencyDetector</span><br/><span class="d">20 Hz–20 kHz, com sweep e exportação em WAV.</span><br/><a class="url" href="https://frequencydetector.com/tone-generator/">frequencydetector.com/tone-generator</a></li>
+        </ul>
+
+        <h3 style="margin-top:26px">Mesas e kits comerciais prontos</h3>
+        <div class="table-scroll">
+          <table class="stack-table">
+            <thead><tr><th>Produto</th><th>O que é</th><th>Preço (fonte, 10/12/2026)</th></tr></thead>
+            <tbody>
+              <tr><td><strong>SoundScribe Plus — Cymatics Lab</strong></td><td>Kit consumidor: placa de fibra de carbono 12″, Bluetooth 4.0 + P2 3,5 mm, base de pinho maciço, areia sem sílica, app com presets. A página indicava <strong>“Sold out”</strong> na visita via busca.</td><td class="price">US$ 275 — <a href="https://cymaticslab.com/products/cymatics-chaldni-plate-kit">cymaticslab.com</a></td></tr>
+              <tr><td><strong>CymaPlate Kit – Model M — SoundMadeVisible</strong></td><td>Kit de placa curvada (bowed, tocada com arco de violino, sem eletrônica), suporte, arco, sprinkler e glitter.</td><td class="price">€ 209 na loja (outra listagem resumia ~£177 — divergência de moeda/data; confirmar no site) — <a href="https://soundmadevisible.com/product/cymaplate-kit/">soundmadevisible.com</a></td></tr>
+              <tr><td><strong>CymaPlate E / E+</strong></td><td>Versão eletrônica com oscilador — a base do kit Water Wonders.</td><td class="price">Preço não listado na página visitada — <a href="https://soundmadevisible.com/cymatic-devices/">soundmadevisible.com/cymatic-devices</a></td></tr>
+              <tr><td><strong>Water Wonders Kit</strong></td><td>Conversão do CymaPlate E para gerar imagem em água.</td><td class="price">£ 944 — <a href="https://soundmadevisible.com/product/water-wonders-kit/">soundmadevisible.com</a></td></tr>
+              <tr><td><strong>CymaScope Pro</strong></td><td>Instrumento de pesquisa com 3 módulos de água (ELF/MF/HF). Segundo o fabricante, “não é plug-and-play” e é inadequado para palco.</td><td class="price">Sob consulta — <a href="https://soundmadevisible.com/">soundmadevisible.com</a></td></tr>
+              <tr><td><strong>CymaScope App</strong> (iOS/Android)</td><td>Visualizador sintético (não é foto de água real), 27–2.217 Hz.</td><td class="price">US$ 11,99–12,99</td></tr>
+              <tr><td><strong>PASCO Chladni Plates Kit</strong></td><td>Kit didático padrão: placa quadrada + redonda + areia + shaker.</td><td class="price">Sem preço listado</td></tr>
+              <tr><td><strong>Placa avulsa (fornecedor científico)</strong></td><td>Placa quadrada ou redonda avulsa.</td><td class="price">US$ 30–80 (referência de glossário)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="margin-top:26px">Leitura de fundo</h3>
+        <ul style="margin:8px 0 0;padding-left:20px">
+          <li>Hans Jenny, <em>Kymatik</em> vol. 1 (1967) / vol. 2 (1972); reedição em inglês <em>Cymatics: A Study of Wave Phenomena &amp; Vibration</em> (MACROmedia, 5ª ed. 2024, ISBN 978-1-888138-10-8).</li>
+          <li>Alexander Lauterwasser, <em>Water Sound Images</em> (2006, ISBN 1-888138-09-2).</li>
+          <li>Ernst Chladni, <em>Entdeckungen über die Theorie des Klanges</em> (1787) — o original histórico.</li>
+          <li>Diretório do campo (pessoas, produtos, projetos): <a href="https://www.tonegen.org/directory">tonegen.org/directory</a></li>
+        </ul>
+      </section>
+
+      <!-- ================= APLICAÇÕES ================= -->
+      <section id="aplicacoes">
+        <div class="sec-head"><span class="sec-num">06</span><h2>Aplicações criativas — estúdio e exposição</h2></div>
+
+        <div class="card">
+          <h3>O método do Nigel Stanford (a lição central)</h3>
+          <p style="margin-top:8px">No vídeo <em>Cymatics</em> (2014), ele montou os aparatos <strong>primeiro</strong> — placa de Chladni, prato com vodka, mangueira com água, ferrofluido, tubo de Rubens, bobina Tesla —, encontrou as frequências que davam os melhores padrões e <strong>só depois compôs a música</strong> a partir dessas notas, segurando cada nota tempo suficiente para o padrão se formar. As frequências dele: placa quadrada <span class="mono">657, 932, 1.565 e 3.592 Hz</span> (são os presets do laboratório no topo desta página); vodka <span class="mono">50 e 100 Hz</span>; mangueira <span class="mono">25 Hz</span> — igual ao frame rate da câmera, o que “congela” a água numa espiral.</p>
+          <p class="src">Fontes: <a href="https://nigelstanford.ultrawave.net/cymatics">nigelstanford.ultrawave.net/cymatics</a> · <a href="https://www.dezeen.com/2014/11/15/cymatics-nigel-stanford-music-video-shahir-daud/">Dezeen (2014)</a></p>
+        </div>
+
+        <div class="card">
+          <h3>Da Música Transmórfica para a sua mesa — ideias de uso conjunto</h3>
+          <ul style="margin:8px 0 0;padding-left:20px;font-size:.95rem">
+            <li><strong>Frequências com origem:</strong> em vez de varrer às cegas, calcule frequências a partir de comprimentos que importam para você — o lado da placa, as arestas de um desenho, as medidas de um objeto — com <span class="mono">f = 340/λ</span> (calculadora na seção TM·2), transponha por oitavas e teste cada uma na placa, anotando a figura que sai.</li>
+            <li><strong>Desenho → sequência de tons:</strong> pegue uma figura geométrica (a estrela de 12 pontas, a assinatura de um ritmo), leia seus ângulos e converta cada ângulo em duração pelo Transferidor Harmônico (360° = semibreve). Toque a sequência na mesa segurando cada tom alguns segundos — o método do Nigel Stanford ao contrário: primeiro o desenho, depois o som.</li>
+            <li><strong>Geometria Alada na placa:</strong> toque gravações de cantos de pássaros na membrana com sal ou no prato de água e fotografe as formas — cada espécie tende a “desenhar” diferente, como no método dele cada espécie tem sua forma. Não é o método transmórfico (que é matemático, não físico), mas é uma homenagem visual direta para exposição.</li>
+            <li><strong>Exposição em duas estações:</strong> estação 1, o visitante gira o knob da mesa e vê a areia formar a figura; estação 2, um painel com a Estrela de Bach desenhada passo a passo e a regra <span class="mono">linha = frequência · ângulo = ritmo</span> — a mesma ideia, uma vez pela física e outra pela matemática.</li>
+          </ul>
+        </div>
+
+        <div class="grid2">
+          <div class="card">
+            <h3>Outras referências</h3>
+            <ul style="margin:8px 0 0;padding-left:20px;font-size:.95rem">
+              <li><strong>Björk — turnê <em>Biophilia</em>:</strong> projeções de cimática com os graves.</li>
+              <li><strong>The Glitch Mob:</strong> clipe com cimática.</li>
+              <li><strong>Analema Group:</strong> performances participativas com padrões gerados em tempo real pelo público.</li>
+              <li><strong>Eurovision 2022:</strong> identidade visual baseada em cimática; abertura de <strong><em>Rings of Power</em></strong> inspirada em cimática.</li>
+              <li><strong>Alexander Lauterwasser / Kymat (Alemanha):</strong> fotografia e filme de água vibrada como obra — prints e filmes 4K.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Iluminação e filmagem</h3>
+            <ul style="margin:8px 0 0;padding-left:20px;font-size:.95rem">
+              <li><strong>Luz rasante/lateral</strong> (lâmpada ou lanterna do celular em ângulo baixo) realça o relevo da areia e as ondas da água.</li>
+              <li><strong>Fundo preto fosco</strong> (prato escuro, placa pintada de preto) = contraste máximo; anel de LED ajuda na filmagem de cima.</li>
+              <li>Câmera <strong>de cima, fixa em tripé</strong>; a <strong>câmera lenta</strong> do celular revela detalhes invisíveis a olho nu.</li>
+              <li>Para água “congelada”, sincronize a frequência com múltiplo do frame rate (25/30 fps) — o truque do Nigel Stanford. Grave em 4K com pouca luz ambiente.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Som e performance</h3>
+            <ul style="margin:8px 0 0;padding-left:20px;font-size:.95rem">
+              <li>Use <strong>seno puro</strong> para a placa quando quiser figuras nítidas (não música).</li>
+              <li>Para show, alterne: (a) tons de teste que formam as figuras; (b) música no mesmo alto-falante para a membrana/água “dançar”.</li>
+              <li>Não troque de nota rápido demais — a areia precisa de <strong>segundos</strong> para assentar.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Exposição, meditação e instalação</h3>
+            <ul style="margin:8px 0 0;padding-left:20px;font-size:.95rem">
+              <li><strong>Interativa:</strong> Arduino/ESP32 + encoder + OLED com frequências “favoritas” salvas em botões — deixe o público girar o knob. Proteja a placa com aro/borda para conter a areia e use base pesada antivibração.</li>
+              <li><strong>Meditação/som:</strong> prato de água com tons graves contínuos (30–60 Hz) e iluminação suave — o movimento lento da água é o efeito mais “calmo”. Não apresente efeitos terapêuticos como fato médico.</li>
+              <li><strong>Instalação:</strong> várias placas/membranas em série, cada uma sintonizada numa nota de um acorde; ou uma placa grande filmada e projetada em tempo real na parede.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEGURANÇA ================= -->
+      <section id="seguranca">
+        <div class="sec-head"><span class="sec-num">07</span><h2>Segurança e cuidados</h2></div>
+        <div class="table-scroll">
+          <table class="stack-table">
+            <thead><tr><th>Risco</th><th>Regra</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Audição</strong></td><td>Tons puros contínuos cansam mais que música no mesmo volume. <strong>Use protetor auricular (espuma ou abafador) em sessões de mais de poucos minutos, sempre acima de ~85–90 dB.</strong> Referência NIOSH: 85 dBA por 8 h; a cada +3 dB, metade do tempo permitido. Zumbido ou ouvido “abafado” depois da sessão é sinal de alerta. Comece sempre no volume mínimo e suba devagar — placas em ressonância aguda (&gt;1 kHz) podem ficar estridentes e surpreendentemente altas.</td></tr>
+              <tr><td><strong>Olhos / grãos voando</strong></td><td><strong>Óculos de segurança</strong> ao trabalhar com meio seco, sobretudo em alta frequência/amplitude — os grãos são lançados com velocidade surpreendente. Não sopre sobre a placa; mantenha o rosto afastado.</td></tr>
+              <tr><td><strong>Água + eletricidade</strong></td><td><strong>Nunca</strong> deixe a água alcançar alto-falante/amplificador sem proteção: cubra o cone com filme plástico/saco, mantenha o amp longe da água, nunca toque em eletrônicos com as mãos molhadas e use prato raso com poucos milímetros de água.</td></tr>
+              <tr><td><strong>Aquecimento / dano ao equipamento</strong></td><td>Graves muito altos e contínuos podem danificar o cone — se ouvir chocalho/distorção, abaixe. Exciters puxam <strong>corrente alta na ressonância</strong> e amp clipado superaquece a bobina: prefira amp com folga de potência e sinal limpo. Faça pausas; toque no amp/driver — se estiver quente, desligue e deixe esfriar.</td></tr>
+              <tr><td><strong>Partículas e eletrônicos</strong></td><td>Sal/areia soltos podem curto-circuitar circuitos desprotegidos — limpe a área, cubra as placas eletrônicas e aspire depois da sessão.</td></tr>
+              <tr><td><strong>Corte / usinagem</strong></td><td>Rebarbe as bordas da chapa (corte afiado); óculos e luvas ao cortar/furar metal e acrílico (o acrílico racha e derrete).</td></tr>
+              <tr><td><strong>Outros experimentos do vídeo</strong></td><td><strong>Não replique em casa</strong> o tubo de Rubens (gás inflamável) e a bobina Tesla (alta tensão, milhares de volts) sem formação específica. A placa de Chladni e o prato de água são os experimentos seguros do vídeo do Nigel Stanford.</td></tr>
+              <tr><td><strong>Fotossensibilidade</strong></td><td>Em exposição com luz estroboscópica ou padrões piscando, avise o público sobre epilepsia fotossensível.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="src">Fontes: <a href="https://cymavis.com/learn/diy-cymatics">CymaVis</a> · <a href="https://cymatics.refocus.de/kits/starter-kit">Cymatics Lab — Starter Kit</a> · <a href="https://1c3d.com/projects/chladni-plate-cymatics-cnc-milled">1c3d</a> · <a href="https://www.tonegen.org/glossary">ToneGen — Glossary</a></p>
+      </section>
+
+      <!-- ================= ABERTO ================= -->
+      <section id="aberto">
+        <div class="sec-head"><span class="sec-num">08</span><h2>Perguntas em aberto</h2></div>
+        <p class="sec-sub">O que a pesquisa de 10/12/2026 <strong>não conseguiu verificar</strong> — registrado aqui para você não tomar como fato:</p>
+        <ul class="open-q">
+          <li><strong>Preços ao vivo no Brasil:</strong> nenhum preço foi confirmado abrindo a página da loja e lendo o valor no carrinho/checkout — todos vieram de resultados de busca (Magazine Luiza, Buscapé, AchaPromo). Confira estoque, frete e se o anúncio é nacional ou importado antes de comprar.</li>
+          <li><strong>Tutoriais em português:</strong> não foi localizado um tutorial brasileiro completo e bem documentado — apenas o projeto do IFSP (via fonte secundária) e vídeos curtos.</li>
+          <li><strong>Repositório GitHub do IFSP:</strong> citado por fonte secundária (Comparee); o repositório exato, seu estado e sua licença não foram verificados diretamente.</li>
+          <li><strong>CymaPlate Model M:</strong> divergência entre € 209 (loja) e ~£177 (resumo ToneGen) — provavelmente moedas/datas diferentes; confirmar no site da loja.</li>
+          <li><strong>SoundScribe Plus:</strong> a página indicava “Sold out” na busca; a disponibilidade atual não foi confirmada.</li>
+          <li><strong>Frequências exatas da sua placa:</strong> impossíveis de prever sem construir — dependem de tamanho, espessura, material e fixação. O caminho é a varredura do passo 9.</li>
+          <li><strong>Chapa cortada sob medida por cidade:</strong> não foi levantado por localidade — use uma metalúrgica/sucata local e peça o corte 30×30 cm.</li>
+        </ul>
+      </section>
+
+      <footer>
+        <p><strong>Fontes da pesquisa</strong> (consultadas em 10/12/2026) — além das citadas em cada seção:</p>
+        <ul>
+          <li><a href="https://en.m.wikipedia.org/wiki/Cymatics">en.m.wikipedia.org/wiki/Cymatics</a></li>
+          <li><a href="https://www.edgepedia.org/cymatics">edgepedia.org/cymatics</a></li>
+          <li><a href="https://harmonance.com/resources/cymatics">harmonance.com/resources/cymatics</a></li>
+          <li><a href="https://benchdegree.com/cymatics/hans-jenny.html">benchdegree.com/cymatics/hans-jenny</a></li>
+          <li><a href="https://cymavis.com/learn/diy-cymatics">cymavis.com/learn/diy-cymatics</a></li>
+          <li><a href="https://cymavis.com/learn/chladni-plates">cymavis.com/learn/chladni-plates</a></li>
+          <li><a href="https://1c3d.com/projects/chladni-plate-cymatics-cnc-milled">1c3d.com/projects/chladni-plate-cymatics-cnc-milled</a></li>
+          <li><a href="https://www.instructables.com/Easy-Chladni-Plate/">instructables.com/Easy-Chladni-Plate</a></li>
+          <li><a href="https://www.diycraftzone.com/how-cymatics-makes-incredible-shapes-from-pure-sound-waves-incredibly-satisfying/">diycraftzone.com — How cymatics makes shapes from sound waves</a></li>
+          <li><a href="https://cymatics.refocus.de/kits/starter-kit">cymatics.refocus.de/kits/starter-kit</a></li>
+          <li><a href="https://cymavis.com/chladni">cymavis.com/chladni</a></li>
+          <li><a href="https://www.tonegen.org/directory">tonegen.org/directory</a></li>
+          <li><a href="https://www.tonegen.org/glossary">tonegen.org/glossary</a></li>
+          <li><a href="https://jamfreeradio.com/what-the-science-really-says-about-cymatics-sound-and-the-shape-of-life/">jamfreeradio.com — What the science really says about cymatics</a></li>
+          <li><a href="https://musicatransmorfica.com/">musicatransmorfica.com — Música Transmórfica (Albery &amp; Thiago Albuquerque): conceito, método, Estrela de Bach, obras e trajetória</a></li>
+          <li><a href="https://www.instagram.com/reel/DgqDtwNsULV/">instagram.com/reel/DgqDtwNsULV — Reel “A Estrela de Bach”, @thiagoalbuquerque_studioz</a></li>
+        </ul>
+        <p style="margin-top:14px">Página montada a partir de pesquisa profunda realizada em 10 de dezembro de 2026, unindo o material de construção da mesa cimática ao material da Música Transmórfica de Albery e Thiago Albuquerque (site oficial, consultado em 10/12/2026). Valores, preços e disponibilidades refletem essa data e as ressalvas indicadas em cada seção.</p>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        var FMIN = 80, FMAX = 4000;
+        var slider = document.getElementById('freq');
+        var freqVal = document.getElementById('freqVal');
+        var modeVal = document.getElementById('modeVal');
+        var canvas = document.getElementById('plate');
+        var ctx = canvas.getContext('2d');
+
+        // Pares de modos (n, m) em ordem crescente de complexidade — a frequência
+        // exibida mapeia para o par; é uma simulação didática, não uma calibração.
+        var MODES = [[1,2],[1,3],[2,3],[1,4],[2,4],[3,4],[1,5],[2,5],[3,5],[4,5],[2,6],[3,6],[4,6],[5,6],[3,7],[4,7],[5,7],[6,7],[4,8],[5,8],[6,8],[7,8]];
+        var RES = 150; // grade de cálculo
+        var img = ctx.createImageData(RES, RES);
+
+        function sliderToFreq(v) {
+          var t = v / 1000;
+          return Math.round(FMIN * Math.pow(FMAX / FMIN, t));
+        }
+        function freqToSlider(f) {
+          return Math.round(1000 * Math.log(f / FMIN) / Math.log(FMAX / FMIN));
+        }
+        function modeForFreq(f) {
+          var t = Math.log(f / FMIN) / Math.log(FMAX / FMIN);
+          var idx = Math.min(MODES.length - 1, Math.max(0, Math.floor(t * MODES.length)));
+          return MODES[idx];
+        }
+
+        function draw(freq) {
+          var nm = modeForFreq(freq), n = nm[0], m = nm[1];
+          modeVal.textContent = 'n ' + n + ' × m ' + m;
+          var d = img.data;
+          for (var y = 0; y < RES; y++) {
+            var v = y / (RES - 1);
+            for (var x = 0; x < RES; x++) {
+              var u = x / (RES - 1);
+              var f = Math.cos(n * Math.PI * u) * Math.cos(m * Math.PI * v)
+                    - Math.cos(m * Math.PI * u) * Math.cos(n * Math.PI * v);
+              var a = Math.abs(f);
+              // Perto da linha nodal (f ~ 0) a areia "assenta": brilho máximo.
+              var sand = Math.pow(Math.max(0, 1 - a * 3.2), 2.2);
+              var i = (y * RES + x) * 4;
+              d[i]     = 16 + sand * 232;  // R
+              d[i + 1] = 17 + sand * 184;  // G
+              d[i + 2] = 20 + sand * 86;   // B
+              d[i + 3] = 255;
+            }
+          }
+          // Desenha a grade ampliada sem suavizar demais as linhas
+          var off = document.createElement('canvas');
+          off.width = RES; off.height = RES;
+          off.getContext('2d').putImageData(img, 0, 0);
+          ctx.imageSmoothingEnabled = true;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(off, 0, 0, canvas.width, canvas.height);
+        }
+
+        var currentFreq = sliderToFreq(+slider.value);
+        freqVal.textContent = currentFreq;
+        draw(currentFreq);
+
+        // ------- Gerador de tom (WebAudio) -------
+        var actx = null, osc = null, gain = null, playing = false;
+        var playBtn = document.getElementById('playBtn');
+        var vol = document.getElementById('vol');
+
+        function ensureAudio() {
+          if (!actx) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            actx = new AC();
+            osc = actx.createOscillator();
+            osc.type = 'sine';
+            gain = actx.createGain();
+            gain.gain.value = 0;
+            osc.connect(gain); gain.connect(actx.destination);
+            osc.start();
+          }
+          if (actx.state === 'suspended') actx.resume();
+        }
+        function applyTone() {
+          if (!actx) return;
+          osc.frequency.setTargetAtTime(currentFreq, actx.currentTime, 0.03);
+          if (playing) gain.gain.setTargetAtTime((vol.value / 100) * 0.5, actx.currentTime, 0.05);
+        }
+        playBtn.addEventListener('click', function () {
+          ensureAudio();
+          playing = !playing;
+          if (playing) {
+            playBtn.textContent = '■ Parar tom';
+            playBtn.classList.add('playing');
+            applyTone();
+          } else {
+            playBtn.textContent = '▶ Tocar tom';
+            playBtn.classList.remove('playing');
+            gain.gain.setTargetAtTime(0, actx.currentTime, 0.03);
+          }
+        });
+        vol.addEventListener('input', applyTone);
+
+        slider.addEventListener('input', function () {
+          currentFreq = sliderToFreq(+slider.value);
+          freqVal.textContent = currentFreq;
+          draw(currentFreq);
+          applyTone();
+        });
+
+        var presets = document.querySelectorAll('.presets button');
+        for (var i = 0; i < presets.length; i++) {
+          presets[i].addEventListener('click', function () {
+            var f = +this.getAttribute('data-f');
+            slider.value = freqToSlider(f);
+            currentFreq = f;
+            freqVal.textContent = f;
+            draw(f);
+            applyTone();
+          });
+        }
+      })();
+    </script>
+
+    <script>
+      (function () {
+        // ---------- Calculadora transmórfica: f = 340 / λ ----------
+        var NOTES = ['Dó', 'Dó♯', 'Ré', 'Ré♯', 'Mi', 'Fá', 'Fá♯', 'Sol', 'Sol♯', 'Lá', 'Lá♯', 'Si'];
+        var lambdaInput = document.getElementById('lambda');
+        var lambdaRange = document.getElementById('lambdaRange');
+        var calcF = document.getElementById('calcF');
+        var calcT = document.getElementById('calcT');
+        var calcNote = document.getElementById('calcNote');
+        var calcPlate = document.getElementById('calcPlate');
+
+        function fmt(n, dec) {
+          return n.toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+        }
+        function noteName(freq) {
+          var midi = Math.round(69 + 12 * Math.log2(freq / 440));
+          var name = NOTES[((midi % 12) + 12) % 12];
+          var oct = Math.floor(midi / 12) - 1;
+          return name + ' (oitava ' + oct + ')';
+        }
+        function updateCalc(fromRange) {
+          var lam = fromRange ? Math.pow(10, +lambdaRange.value) : parseFloat(lambdaInput.value);
+          if (!lam || lam <= 0 || !isFinite(lam)) return;
+          if (!fromRange) lambdaRange.value = Math.log10(lam);
+          else lambdaInput.value = Math.round(lam * 10000) / 10000;
+          var f = 340 / lam;
+          calcF.textContent = (f >= 100 ? fmt(f, 1) : fmt(f, 3)) + ' Hz';
+          calcT.textContent = fmt(1 / f, 4) + ' s';
+          calcNote.textContent = noteName(f);
+          var fp = f;
+          while (fp < 100) fp *= 2;
+          while (fp > 3000) fp /= 2;
+          calcPlate.textContent = fmt(fp, 1) + ' Hz — ' + noteName(fp);
+        }
+        if (lambdaInput) {
+          lambdaInput.addEventListener('input', function () { updateCalc(false); });
+          lambdaRange.addEventListener('input', function () { updateCalc(true); });
+          updateCalc(false);
+        }
+
+        // ---------- Estrela de Bach: desenho passo a passo ----------
+        var star = document.getElementById('star');
+        if (!star) return;
+        var sctx = star.getContext('2d');
+        var CX = 220, CY = 220, SEG = 118;
+        var step = 0, timer = null;
+        var pts = [[CX, CY]];
+        var ang = -Math.PI / 2;
+        // Pré-calcula os vértices: 12 segmentos girando 30° (com o desvio que fecha a estrela)
+        (function build() {
+          var a = ang, x = CX, y = CY;
+          for (var i = 0; i < 12; i++) {
+            // giro externo de 150° a cada passo gera a estrela de 12 pontas
+            // a partir de passos de 30° no transferidor (360/12).
+            var na = a + Math.PI - Math.PI / 6;
+            x = x + SEG * 0.62 * Math.cos(a);
+            y = y + SEG * 0.62 * Math.sin(a);
+            pts.push([x, y]);
+            a = na;
+          }
+          // Recentraliza
+          var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, i2, p;
+          for (i2 = 0; i2 < pts.length; i2++) { p = pts[i2]; minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]); }
+          var dx = CX - (minX + maxX) / 2, dy = CY - (minY + maxY) / 2;
+          for (i2 = 0; i2 < pts.length; i2++) { pts[i2][0] += dx; pts[i2][1] += dy; }
+        })();
+
+        function drawStar() {
+          sctx.clearRect(0, 0, 440, 440);
+          sctx.fillStyle = '#000'; sctx.fillRect(0, 0, 440, 440);
+          document.getElementById('starStep').textContent = step;
+          if (step === 0) {
+            sctx.fillStyle = '#9aa1ab';
+            sctx.font = '15px "IBM Plex Mono", monospace';
+            sctx.textAlign = 'center';
+            sctx.fillText('toque em “Desenhar a estrela”', CX, CY);
+            return;
+          }
+          sctx.strokeStyle = '#e8c96a';
+          sctx.lineWidth = 2.5;
+          sctx.lineJoin = 'round';
+          sctx.beginPath();
+          sctx.moveTo(pts[0][0], pts[0][1]);
+          for (var i = 1; i <= Math.min(step, 12); i++) sctx.lineTo(pts[i][0], pts[i][1]);
+          sctx.stroke();
+          // vértices
+          sctx.fillStyle = '#e8c96a';
+          for (var j = 0; j <= Math.min(step, 12); j++) {
+            sctx.beginPath(); sctx.arc(pts[j][0], pts[j][1], 3.5, 0, Math.PI * 2); sctx.fill();
+          }
+          if (step >= 13) {
+            // Cauda: a nota longa final
+            var last = pts[12];
+            sctx.strokeStyle = '#e8c96a';
+            sctx.lineWidth = 2.5;
+            sctx.beginPath();
+            sctx.moveTo(last[0], last[1]);
+            sctx.lineTo(last[0] + 120, last[1] + 64);
+            sctx.stroke();
+            sctx.fillStyle = '#e8c96a';
+            sctx.font = '13px "IBM Plex Mono", monospace';
+            sctx.textAlign = 'left';
+            sctx.fillText('cauda — a nota longa', last[0] + 30, last[1] + 92);
+          }
+        }
+        drawStar();
+
+        var starPlay = document.getElementById('starPlay');
+        var starReset = document.getElementById('starReset');
+        starPlay.addEventListener('click', function () {
+          if (timer) { clearInterval(timer); timer = null; starPlay.textContent = '▶ Desenhar a estrela'; return; }
+          if (step >= 13) step = 0;
+          starPlay.textContent = '❚❚ Pausar';
+          timer = setInterval(function () {
+            step++;
+            drawStar();
+            if (step >= 13) { clearInterval(timer); timer = null; starPlay.textContent = '▶ Desenhar a estrela'; }
+          }, 450);
+        });
+        starReset.addEventListener('click', function () {
+          if (timer) { clearInterval(timer); timer = null; }
+          step = 0; drawStar();
+          starPlay.textContent = '▶ Desenhar a estrela';
+        });
+      })();
+    </script>
+  </body>
+</html>
