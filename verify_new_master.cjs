@@ -2,7 +2,8 @@ const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-const ARTIFACTS_DIR = "C:/Users/Pc/.gemini/antigravity/brain/10daf2f6-2ac2-422c-ad99-627ecc795bf0";
+const ARTIFACTS_DIR = path.join(__dirname, ".test_screenshots");
+if (!fs.existsSync(ARTIFACTS_DIR)) fs.mkdirSync(ARTIFACTS_DIR, { recursive: true });
 
 async function runTest() {
   console.log("=== INICIANDO TESTE E VERIFICAÇÃO AUTOMATIZADA: CYMATICS STUDIO MASTER ===");

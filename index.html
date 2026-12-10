@@ -25,9 +25,7 @@
     canvas { display: block; }
 
     .glass-ui {
-      background: rgba(6, 6, 12, 0.92);
-      backdrop-filter: blur(28px);
-      -webkit-backdrop-filter: blur(28px);
+      background: rgba(6, 6, 14, 0.94);
       border: 1px solid rgba(255, 255, 255, 0.10);
       box-shadow: 0 25px 80px rgba(0, 0, 0, 0.95);
       transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
@@ -354,6 +352,7 @@
         <option value="saraceni_8">Octograma de Saraceni</option>
         <option value="metatron_13">Cubo de Metatron</option>
         <option value="flor_vida_19">Flor da Vida</option>
+        <option value="estrela_bach_12">Estrela de Bach (12 Pontas)</option>
         <option value="auto_atlas">AUTO: Atlas Hz</option>
       </select>
 
@@ -545,8 +544,8 @@
           <h2 class="text-xs font-black uppercase tracking-widest text-white">Controles & Física</h2>
           <p class="text-[8px] text-[#d4af37] font-bold uppercase">Módulos Interativos</p>
         </div>
-        <button id="btn-ai-dj" class="bg-blue-500/20 text-blue-400 px-2.5 py-1 rounded-lg text-[8px] font-black border border-blue-500/40 transition-all hover:scale-105" title="Automação Inteligente">
-          AI DJ
+        <button id="btn-ai-dj" class="bg-blue-500/20 text-blue-400 px-2.5 py-1 rounded-lg text-[8px] font-black border border-blue-500/40 transition-all hover:scale-105" title="Automação de Raios">
+          DJ Auto
         </button>
       </div>
       <div class="flex items-center gap-1.5">
@@ -644,6 +643,7 @@
             <option value="saraceni_8">✵ Octograma de Saraceni (9 Nós: 8 Tronos Divinos)</option>
             <option value="metatron_13">❂ Cubo de Metatron (13 Centros / Fruto da Vida)</option>
             <option value="flor_vida_19">۞ Flor da Vida Completa (19 Centros Harmônicos)</option>
+            <option value="estrela_bach_12">✶ Estrela de Bach (12 Pontas + Cauda Transmórfica)</option>
             <option value="auto_atlas">⚡ AUTO: Ressonância com Atlas Hz</option>
           </select>
 
@@ -674,7 +674,18 @@
               <span class="text-gray-400 uppercase">Sintonia Fina Manual:</span>
               <span id="val-freq-manual" class="text-blue-400">0 Hz</span>
             </div>
-            <input type="range" id="input-freq-manual" min="0" max="1500" step="1" value="0" class="w-full">
+            <input type="range" id="input-freq-manual" min="0" max="3000" step="1" value="0" class="w-full">
+          </div>
+
+          <!-- Calculadora Música Transmórfica (f = 340 / λ) -->
+          <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 space-y-1.5">
+            <div class="text-[8px] font-black uppercase text-[#d4af37]">🎵 Música Transmórfica (f = 340 / λ)</div>
+            <div class="flex items-center gap-1.5">
+              <input type="number" id="tm-length-m" min="0.1" max="50" step="0.01" value="5.31" class="w-20 bg-[#0d0d18] border border-white/15 rounded-lg px-2 py-1 text-[9px] font-mono text-white" title="Comprimento em metros">
+              <span class="text-[8px] text-gray-400">m →</span>
+              <span id="tm-calc-hz" class="text-[9px] font-mono font-black text-cyan-300 flex-1">256 Hz (Dó)</span>
+              <button id="tm-apply-hz" class="px-2 py-1 rounded-lg bg-amber-500/25 hover:bg-amber-500/40 text-[#d4af37] text-[8px] font-black uppercase">Testar</button>
+            </div>
           </div>
 
           <!-- Grade de Presets Solfeggio & Planetários -->
@@ -961,6 +972,22 @@
           }
           return pts;
         })()
+      },
+      'estrela_bach_12': {
+        id: 'estrela_bach_12',
+        name: 'Estrela de Bach (12 Pontas + Cauda)',
+        icon: '✶',
+        description: 'Transferidor Harmônico (30° por tercina de colcheia): 12 pontas fechando o ciclo rítmico.',
+        points: (function() {
+          const pts = [{ x: 0.0, z: 0.0, weight: 0.9, phase: 0.0 }];
+          const R = 0.46;
+          for (let k = 0; k < 12; k++) {
+            const a = (k * 30 - 90) * Math.PI / 180;
+            pts.push({ x: +(R * Math.cos(a)).toFixed(4), z: +(R * Math.sin(a)).toFixed(4), weight: 0.55, phase: (k * Math.PI) / 6 });
+          }
+          pts.push({ x: 0.0, z: 0.56, weight: 0.70, phase: Math.PI });
+          return pts;
+        })()
       }
     };
 
@@ -989,8 +1016,8 @@
     // As 3 Mesas: 'water_pure' | 'chladni_sand' | 'fusion_cymatic'
     let activeMesa = 'water_pure';
 
-    // Matriz de Ondas para Fusão / Solver 2D Hidrodinâmico
-    const res = 112;
+    // Matriz de Ondas para Fusão / Solver 2D Hidrodinâmico (otimizado para iGPU Intel HD)
+    const res = 88;
     const total = (res + 1) * (res + 1);
     const hField = new Float32Array(total);
     const vField = new Float32Array(total);
@@ -1060,7 +1087,8 @@
       sandSpeed: 0.70,
       mirrorMode: true,
       size: 16,
-      res: 112,
+      res: 88,
+      stability: 0,
       rayCount: 0,
       rayDistPercent: 55,
       rayIntensity: 45,
@@ -1096,7 +1124,7 @@
       camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 1000);
       updateCamera();
 
-      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+      renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setPixelRatio(1);
       document.getElementById('container').appendChild(renderer.domElement);
@@ -1108,11 +1136,11 @@
       const pos = plateGeometry.attributes.position.array;
       for (let i = 0; i < pos.length; i++) originalPositions.push(pos[i]);
 
-      // Material "Visual Perfeito": Espelho Negro Profundo
-      const plateMaterial = new THREE.MeshStandardMaterial({
-        color: 0x060609,
-        metalness: 0.94,
-        roughness: 0.10,
+      // Material "Visual Perfeito": Espelho Negro Profundo (Phong leve para iGPU Intel HD 520)
+      const plateMaterial = new THREE.MeshPhongMaterial({
+        color: 0x050508,
+        specular: 0x99ccff,
+        shininess: 115,
         emissive: 0x000000,
         emissiveIntensity: 0
       });
@@ -1145,9 +1173,61 @@
       addLight("#d4af37", [0, 6.0, 0], 35, 65);
 
       setupUI();
+      loadStudioState();
+      window.addEventListener('beforeunload', saveStudioState);
       setupInteractions();
       renderPlaylist();
       animate();
+    }
+
+    function saveStudioState() {
+      try {
+        const state = {
+          activeMesa,
+          activeSacredMatrix,
+          sacredScale,
+          gain: PARAMS.gain,
+          rayCount: PARAMS.rayCount,
+          lights: lights.map(l => ({
+            hex: '#' + l.light.color.getHexString(),
+            pos: [l.light.position.x, l.light.position.y, l.light.position.z],
+            intensity: l.rawIntensity,
+            angleDeg: Math.round((l.light.angle * 180) / Math.PI)
+          }))
+        };
+        localStorage.setItem('cymatics_studio_state_v1', JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function loadStudioState() {
+      try {
+        const raw = localStorage.getItem('cymatics_studio_state_v1');
+        if (!raw) return;
+        const st = JSON.parse(raw);
+        if (st.activeSacredMatrix && (SACRED_MATRICES[st.activeSacredMatrix] || st.activeSacredMatrix === 'auto_atlas')) {
+          activeSacredMatrix = st.activeSacredMatrix;
+          const mSel = document.getElementById('modal-sacred-select');
+          const sSel = document.getElementById('sacred-matrix-select');
+          if (mSel) mSel.value = activeSacredMatrix;
+          if (sSel) sSel.value = activeSacredMatrix;
+        }
+        if (typeof st.sacredScale === 'number') {
+          sacredScale = st.sacredScale;
+          const sl = document.getElementById('slider-sacred-scale');
+          const lbl = document.getElementById('lbl-sacred-scale');
+          if (sl) sl.value = sacredScale;
+          if (lbl) lbl.innerText = Math.round(sacredScale * 100) + '%';
+        }
+        if (typeof st.gain === 'number') PARAMS.gain = st.gain;
+        if (Array.isArray(st.lights) && st.lights.length > 0) {
+          while (lights.length > 0) removeLight(lights[0].id);
+          st.lights.forEach(l => addLight(l.hex || '#3b82f6', l.pos || [0, 4, 4], l.intensity ?? 80, l.angleDeg ?? 50));
+        }
+        if (st.activeMesa) {
+          const mesaBtn = document.querySelector(`.mesa-pill[data-mesa="${st.activeMesa}"]`);
+          if (mesaBtn) mesaBtn.click();
+        }
+      } catch (e) {}
     }
 
     // ============================================================================
@@ -1193,35 +1273,79 @@
       scene.add(sandPoints2);
     }
 
+    // Cache pré-calculado do campo de Chladni 128x128 (elimina ~168k cos()/frame)
+    const CHLADNI_GRID = 128;
+    const CHLADNI_STRIDE = CHLADNI_GRID + 1;
+    const chladniAbsGrid = new Float32Array(CHLADNI_STRIDE * CHLADNI_STRIDE);
+    const chladniGxGrid = new Float32Array(CHLADNI_STRIDE * CHLADNI_STRIDE);
+    const chladniGzGrid = new Float32Array(CHLADNI_STRIDE * CHLADNI_STRIDE);
+    let cachedChladniKey = '';
+
+    function ensureChladniGrid(m, n, sign) {
+      const key = `${m}_${n}_${sign}`;
+      if (key === cachedChladniKey) return;
+      cachedChladniKey = key;
+      const eps = 0.008;
+      for (let z = 0; z < CHLADNI_STRIDE; z++) {
+        const nz = (z / CHLADNI_GRID) * 2 - 1;
+        const row = z * CHLADNI_STRIDE;
+        for (let x = 0; x < CHLADNI_STRIDE; x++) {
+          const nx = (x / CHLADNI_GRID) * 2 - 1;
+          const absU = Math.abs(evalChladni(nx, nz, m, n, sign));
+          const idx = row + x;
+          chladniAbsGrid[idx] = absU;
+          chladniGxGrid[idx] = (Math.abs(evalChladni(nx + eps, nz, m, n, sign)) - absU) / eps;
+          chladniGzGrid[idx] = (Math.abs(evalChladni(nx, nz + eps, m, n, sign)) - absU) / eps;
+        }
+      }
+    }
+
     function updateSandPhysics(effectiveHz, activeEnergy) {
       if (!sandPoints || !sandPoints.visible) return;
 
       const mode = getChladniModeForHz(effectiveHz);
       const m = mode.m, n = mode.n, sign = mode.sign;
+      ensureChladniGrid(m, n, sign);
+
       const pos = sandPoints.geometry.attributes.position.array;
       const halfSize = PARAMS.size / 2;
       const drive = Math.min(1.5, Math.max(0.08, activeEnergy * 0.6)) * PARAMS.sandSpeed;
-      const eps = 0.008;
+      const step = 0.018 * drive;
+      const jitterBase = 0.045 * drive;
+      const idleJitter = 0.0015 * drive;
+      const halfGrid = CHLADNI_GRID * 0.5;
 
       for (let i = 0; i < SAND_COUNT; i++) {
         let nx = sandXY[i * 2];
         let nz = sandXY[i * 2 + 1];
 
-        const val = evalChladni(nx, nz, m, n, sign);
-        const absVal = Math.abs(val);
+        const gxCoord = Math.max(0, Math.min(CHLADNI_GRID - 1.001, (nx + 1) * halfGrid));
+        const gzCoord = Math.max(0, Math.min(CHLADNI_GRID - 1.001, (nz + 1) * halfGrid));
+        const x0 = gxCoord | 0;
+        const z0 = gzCoord | 0;
+        const fx = gxCoord - x0;
+        const fz = gzCoord - z0;
+        const idx00 = z0 * CHLADNI_STRIDE + x0;
+        const idx10 = idx00 + 1;
+        const idx01 = idx00 + CHLADNI_STRIDE;
+        const idx11 = idx01 + 1;
+
+        const w00 = (1 - fx) * (1 - fz);
+        const w10 = fx * (1 - fz);
+        const w01 = (1 - fx) * fz;
+        const w11 = fx * fz;
+
+        const absVal = chladniAbsGrid[idx00] * w00 + chladniAbsGrid[idx10] * w10 + chladniAbsGrid[idx01] * w01 + chladniAbsGrid[idx11] * w11;
 
         if (absVal > 0.012) {
-          const gx = (Math.abs(evalChladni(nx + eps, nz, m, n, sign)) - absVal) / eps;
-          const gz = (Math.abs(evalChladni(nx, nz + eps, m, n, sign)) - absVal) / eps;
-
-          const step = 0.018 * drive;
-          const jitter = absVal * 0.045 * drive;
-
+          const gx = chladniGxGrid[idx00] * w00 + chladniGxGrid[idx10] * w10 + chladniGxGrid[idx01] * w01 + chladniGxGrid[idx11] * w11;
+          const gz = chladniGzGrid[idx00] * w00 + chladniGzGrid[idx10] * w10 + chladniGzGrid[idx01] * w01 + chladniGzGrid[idx11] * w11;
+          const jitter = absVal * jitterBase;
           nx -= gx * step + (Math.random() - 0.5) * jitter;
           nz -= gz * step + (Math.random() - 0.5) * jitter;
         } else {
-          nx += (Math.random() - 0.5) * 0.0015 * drive;
-          nz += (Math.random() - 0.5) * 0.0015 * drive;
+          nx += (Math.random() - 0.5) * idleJitter;
+          nz += (Math.random() - 0.5) * idleJitter;
         }
 
         if (nx > 0.97) nx = 0.97 - Math.random() * 0.05;
@@ -1515,6 +1639,20 @@
         centers.forEach(c => {
           ctx.beginPath(); ctx.arc(c.x, c.y, baseR * 0.18, 0, Math.PI * 2); ctx.stroke();
         });
+      } else if (resolvedKey === 'estrela_bach_12') {
+        ctx.beginPath(); ctx.arc(cx, cy, baseR, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = 'rgba(212, 175, 55, 0.65)';
+        ctx.beginPath();
+        for (let k = 0; k <= 12; k++) {
+          const idx = (k * 5) % 12;
+          const a = (idx * 30 - 90) * Math.PI / 180;
+          const px = cx + Math.cos(a) * baseR;
+          const py = cy + Math.sin(a) * baseR;
+          if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(0, 210, 255, 0.65)';
+        ctx.beginPath(); ctx.moveTo(cx, cy + baseR); ctx.lineTo(cx, cy + baseR * 1.22); ctx.stroke();
       }
 
       // 2. Desenho dos Pontos Nodais com Glow e Pulso de Volume
@@ -1804,8 +1942,14 @@
       }
       isPresetActive = false;
       manualHz = 0;
+      isOscillatorMuted = true;
+      const btnOscMuteEl = document.getElementById('btn-osc-mute');
+      if (btnOscMuteEl) {
+        btnOscMuteEl.innerText = "Som Tom: OFF";
+        btnOscMuteEl.className = "text-[8px] px-2.5 py-0.5 rounded bg-white/5 border border-white/15 text-gray-400 font-bold uppercase";
+      }
       document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
-      fadeInternalSound(0, 0.3);
+      fadeInternalSound(0, 0.15);
       stopEverything(false);
 
       // Reseta visualmente os dois botões antes de ligar o novo
@@ -1979,10 +2123,14 @@
         const item = document.createElement('div');
         const isPlaying = activeTrackIndex === i && currentAudioElement && !currentAudioElement.paused;
         item.className = `flex justify-between items-center p-1.5 rounded text-[8px] cursor-pointer ${activeTrackIndex === i ? 'bg-blue-600/30 text-blue-300 font-bold' : 'text-gray-300 hover:bg-white/5'}`;
-        item.innerHTML = `
-          <span class="truncate max-w-[200px]">${isPlaying ? '▶ ' : ''}${track.name}</span>
-          <span class="text-[7px] text-gray-400">#${i + 1}</span>
-        `;
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'truncate max-w-[200px]';
+        nameSpan.textContent = `${isPlaying ? '▶ ' : ''}${track.name}`;
+        const numSpan = document.createElement('span');
+        numSpan.className = 'text-[7px] text-gray-400';
+        numSpan.textContent = `#${i + 1}`;
+        item.appendChild(nameSpan);
+        item.appendChild(numSpan);
         item.onclick = () => window.playTrack(i);
         pl.appendChild(item);
       });
@@ -2109,7 +2257,7 @@
       const sacredKeysOrder = [
         'ponto_central_1', 'vesica_piscis', 'triquetra', 'cruz_harmonica',
         'pentagrama', 'semente_vida', 'saraceni_8', 'metatron_13',
-        'flor_vida_19', 'auto_atlas'
+        'flor_vida_19', 'estrela_bach_12', 'auto_atlas'
       ];
       const btnPrevSacred = document.getElementById('btn-prev-sacred');
       const btnNextSacred = document.getElementById('btn-next-sacred');
@@ -2229,6 +2377,35 @@
         };
         pGrid.appendChild(b);
       });
+
+      // Calculadora Música Transmórfica (f = 340 / λ)
+      const tmInput = document.getElementById('tm-length-m');
+      const tmOut = document.getElementById('tm-calc-hz');
+      const tmBtn = document.getElementById('tm-apply-hz');
+      function calcTransmorphicHz() {
+        const len = Math.max(0.05, parseFloat(tmInput ? tmInput.value : 5.31) || 5.31);
+        let f = 340 / len;
+        while (f < 110) f *= 2;
+        while (f > 1800) f *= 0.5;
+        const notes = ['Dó', 'Dó#', 'Ré', 'Ré#', 'Mi', 'Fá', 'Fá#', 'Sol', 'Sol#', 'Lá', 'Lá#', 'Si'];
+        const midi = Math.round(69 + 12 * Math.log2(f / 440));
+        const noteName = notes[((midi % 12) + 12) % 12];
+        const rounded = Math.round(f);
+        if (tmOut) tmOut.innerText = `${rounded} Hz (${noteName})`;
+        return rounded;
+      }
+      if (tmInput) tmInput.oninput = calcTransmorphicHz;
+      if (tmBtn) {
+        tmBtn.onclick = () => {
+          const hz = calcTransmorphicHz();
+          const sl = document.getElementById('input-freq-manual');
+          if (sl) {
+            sl.value = hz;
+            sl.dispatchEvent(new Event('input'));
+          }
+        };
+      }
+      calcTransmorphicHz();
 
       // 4. CONTROLES DE FREQUÊNCIA MANUAL & FÍSICA
       document.getElementById('input-freq-manual').oninput = (e) => {
@@ -2624,7 +2801,7 @@
     function animate(now) {
       requestAnimationFrame(animate);
       if (document.hidden) return;
-      if (now && now - lastFrameTime < 18) return;
+      if (now && now - lastFrameTime < 30) return;
       lastFrameTime = now || performance.now();
       hudFrameCounter++;
       time += 0.015;
@@ -2793,9 +2970,8 @@
       // 2. ACABAMENTO SUPERFICIAL: ESPELHO NEGRO vs EMISSIVO
       const mat = plateMesh.material;
       if (PARAMS.mirrorMode && !PARAMS.proBloom) {
-        mat.color.setHex(activeMesa === 'chladni_sand' ? 0x050508 : 0x060609);
-        mat.metalness = activeMesa === 'chladni_sand' ? 0.75 : 0.94;
-        mat.roughness = activeMesa === 'chladni_sand' ? 0.35 : 0.10;
+        mat.color.setHex(activeMesa === 'chladni_sand' ? 0x050508 : 0x050508);
+        mat.shininess = activeMesa === 'chladni_sand' ? 35 : 115;
         mat.emissive.setHex(0x000000);
         mat.emissiveIntensity = 0;
       } else {
