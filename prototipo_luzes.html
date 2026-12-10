@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Protótipo Luzes 3D — Moving Heads & Raios (Branch prototipo-luzes)</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { margin: 0; overflow: hidden; background: #020204; color: #fff; font-family: system-ui, -apple-system, sans-serif; user-select: none; }
+    .glass { background: rgba(8, 8, 16, 0.84); backdrop-filter: blur(18px); border: 1px solid rgba(255, 255, 255, 0.12); }
+    .toggle-btn { padding: 6px 8px; border-radius: 10px; font-size: 9px; font-weight: 800; text-transform: uppercase; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #cbd5e1; transition: all .15s; cursor: pointer; }
+    .toggle-btn:hover { background: rgba(59,130,246,0.22); color: #fff; }
+    .toggle-btn.active { background: #2563eb; border-color: #60a5fa; color: #fff; box-shadow: 0 0 12px rgba(37,99,235,0.55); }
+    .custom-scroll::-webkit-scrollbar { width: 4px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 99px; }
+    input[type="range"] { accent-color: #38bdf8; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div id="canvas-container" class="fixed inset-0 z-0"></div>
+
+  <!-- BARRA SUPERIOR -->
+  <header class="fixed top-4 left-5 right-5 h-13 py-2 px-4 glass rounded-2xl z-30 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-blue-600 to-amber-400 flex items-center justify-center font-black text-xs">LZ</div>
+      <div>
+        <div class="text-xs font-black uppercase tracking-wider">Protótipo Mesa de Luzes 3D</div>
+        <div class="text-[9px] text-amber-300 font-bold uppercase tracking-widest">Moving Heads • 14 Modos de Raios • Espelho Negro</div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button id="btn-mic" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-blue-600/40 text-[10px] font-black uppercase border border-white/15">🎤 Microfone: OFF</button>
+      <button id="btn-sys" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-cyan-600/40 text-[10px] font-black uppercase border border-white/15">💻 Áudio PC: OFF</button>
+      <div class="flex items-center gap-1 bg-white/5 px-2 py-1 rounded-xl border border-white/10">
+        <button class="hz-btn px-2 py-0.5 rounded text-[9px] font-black bg-white/10 hover:bg-amber-500/30" data-hz="110">110</button>
+        <button class="hz-btn px-2 py-0.5 rounded text-[9px] font-black bg-white/10 hover:bg-amber-500/30" data-hz="432">432</button>
+        <button class="hz-btn px-2 py-0.5 rounded text-[9px] font-black bg-white/10 hover:bg-amber-500/30" data-hz="528">528</button>
+        <button class="hz-btn px-2 py-0.5 rounded text-[9px] font-black bg-white/10 hover:bg-amber-500/30" data-hz="963">963</button>
+        <button id="btn-stop" class="px-2 py-0.5 rounded text-[9px] font-black bg-red-500/25 hover:bg-red-500 text-red-200">Parar</button>
+      </div>
+      <button id="btn-view" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[10px] font-black uppercase">Topo / 3D</button>
+    </div>
+  </header>
+
+  <!-- HUD ESQUERDO -->
+  <div class="fixed top-20 left-5 glass rounded-2xl p-3.5 z-20 w-56 space-y-2 text-[10px]">
+    <div class="flex justify-between items-center">
+      <span class="text-blue-400 font-black uppercase">Áudio / Vibração</span>
+      <span id="hud-hz" class="font-mono font-black text-sm text-white">0 Hz</span>
+    </div>
+    <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+      <div id="vu-bar" class="h-full w-0 bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all duration-75"></div>
+    </div>
+    <div class="flex justify-between text-[9px] text-gray-400">
+      <span>Dica:</span>
+      <span class="text-cyan-300 font-bold">Arraste a luz na mesa!</span>
+    </div>
+  </div>
+
+  <!-- PAINEL PRINCIPAL DE ILUMINAÇÃO (DIREITA) -->
+  <aside class="fixed top-20 right-5 bottom-5 w-[350px] glass rounded-3xl z-30 p-4 flex flex-col gap-3 overflow-y-auto custom-scroll">
+    <!-- MOVING HEADS -->
+    <div class="space-y-2.5">
+      <div class="flex items-center justify-between">
+        <span class="text-[10px] font-black uppercase tracking-widest text-blue-400">💡 Moving Heads 3D</span>
+        <div class="flex gap-1">
+          <button id="btn-disco" class="toggle-btn">Disco Auto</button>
+          <button id="btn-helpers" class="toggle-btn">Pontos</button>
+        </div>
+      </div>
+
+      <!-- Seletor de Moving Head -->
+      <div class="flex items-center justify-between bg-white/5 p-2 rounded-2xl border border-white/10">
+        <button id="btn-prev-mh" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-blue-600/40 font-black">◀</button>
+        <div class="flex items-center gap-2">
+          <input type="color" id="mh-color" value="#3b82f6" class="w-6 h-6 rounded cursor-pointer">
+          <span id="mh-label" class="text-[10px] font-black uppercase">Moving Head 1 / 3</span>
+        </div>
+        <button id="btn-next-mh" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-blue-600/40 font-black">▶</button>
+      </div>
+
+      <div class="flex gap-1.5">
+        <button id="btn-add-mh" class="flex-1 py-1.5 rounded-xl bg-blue-600/30 hover:bg-blue-600/50 text-blue-200 border border-blue-500/40 text-[9px] font-black uppercase">+ Novo Moving Head</button>
+        <button id="btn-del-mh" class="px-3 py-1.5 rounded-xl bg-red-500/20 hover:bg-red-500/40 text-red-200 border border-red-500/30 text-[9px] font-black uppercase">Remover</button>
+      </div>
+
+      <!-- D-Pad de Posição na Mão -->
+      <div class="bg-[#06060e] p-2.5 rounded-2xl border border-white/10 flex flex-col items-center gap-1">
+        <span class="text-[8px] font-black uppercase tracking-widest text-cyan-300">Mover / Girar na Mesa (ou arraste)</span>
+        <div class="grid grid-cols-3 gap-1 w-32 mt-1">
+          <div></div>
+          <button id="dpad-up" class="h-9 rounded-xl bg-white/10 hover:bg-blue-600 font-black text-xs">▲</button>
+          <div></div>
+          <button id="dpad-left" class="h-9 rounded-xl bg-white/10 hover:bg-blue-600 font-black text-xs">◀</button>
+          <button id="dpad-center" class="h-9 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/40 text-cyan-300 font-black text-[9px] border border-cyan-500/30">●</button>
+          <button id="dpad-right" class="h-9 rounded-xl bg-white/10 hover:bg-blue-600 font-black text-xs">▶</button>
+          <div></div>
+          <button id="dpad-down" class="h-9 rounded-xl bg-white/10 hover:bg-blue-600 font-black text-xs">▼</button>
+          <div></div>
+        </div>
+      </div>
+
+      <!-- Controles Clássicos do Moving Head (Brilho, Feixes, Pan, Tilt, Altura Y) -->
+      <div class="bg-white/5 p-3 rounded-2xl border border-white/10 space-y-2 text-[9px] font-bold">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <div class="flex justify-between mb-0.5"><span class="text-gray-400">Brilho</span><span id="val-mh-int" class="text-blue-400">85</span></div>
+            <input type="range" id="mh-int" min="0" max="300" value="85" class="w-full">
+          </div>
+          <div>
+            <div class="flex justify-between mb-0.5"><span class="text-gray-400">Nº Feixes</span><span id="val-mh-beams" class="text-amber-300">1</span></div>
+            <input type="range" id="mh-beams" min="1" max="8" step="1" value="1" class="w-full">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <div class="flex justify-between mb-0.5"><span class="text-gray-400">Pan 360º</span><span id="val-mh-pan" class="text-cyan-300">0°</span></div>
+            <input type="range" id="mh-pan" min="0" max="360" value="0" class="w-full">
+          </div>
+          <div>
+            <div class="flex justify-between mb-0.5"><span class="text-gray-400">Tilt</span><span id="val-mh-tilt" class="text-cyan-300">0%</span></div>
+            <input type="range" id="mh-tilt" min="0" max="100" value="0" class="w-full">
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between mb-0.5"><span class="text-gray-400">Altura (Y)</span><span id="val-mh-y" class="text-blue-400">3.2m</span></div>
+          <input type="range" id="mh-y" min="0.8" max="15" step="0.2" value="3.2" class="w-full">
+        </div>
+      </div>
+    </div>
+
+    <!-- MESA DUPLA -->
+    <div class="bg-white/5 p-2.5 rounded-2xl border border-amber-500/25 space-y-2">
+      <div class="flex justify-between items-center">
+        <span class="text-[9px] font-black uppercase text-amber-300">🪞 Duplicar Mesa</span>
+        <button id="btn-dual" class="toggle-btn">1 Mesa</button>
+      </div>
+      <div id="dual-gap-box" class="hidden">
+        <div class="flex justify-between text-[8px] font-bold text-gray-300 mb-0.5">
+          <span>Afastamento</span>
+          <span id="val-dual-gap" class="text-amber-300">18m</span>
+        </div>
+        <input type="range" id="slider-dual-gap" min="16" max="44" value="18" class="w-full">
+      </div>
+    </div>
+
+    <!-- RAIOS GEOMÉTRICOS (14 MODOS COMPLETOS DE CIMATIC 5 / 6 DJ) -->
+    <div class="pt-2 border-t border-white/10 space-y-2">
+      <div class="flex justify-between items-center">
+        <span class="text-[10px] font-black uppercase tracking-widest text-amber-300">⚡ Raios Geométricos (0–33)</span>
+        <span id="val-rays" class="text-xs font-mono font-black text-blue-400">0</span>
+      </div>
+      <input type="range" id="input-rays" min="0" max="33" step="1" value="0" class="w-full">
+
+      <div class="grid grid-cols-3 gap-1">
+        <button class="toggle-btn ray-mode" data-mode="rayPulse">Pulsar</button>
+        <button class="toggle-btn ray-mode" data-mode="rayRotate">Girar</button>
+        <button class="toggle-btn ray-mode" data-mode="rayCycle">Cores</button>
+        <button class="toggle-btn ray-mode" data-mode="ray8">8 Loop</button>
+        <button class="toggle-btn ray-mode" data-mode="rayVortex">Vortex</button>
+        <button class="toggle-btn ray-mode" data-mode="rayJump">Salto</button>
+        <button class="toggle-btn ray-mode" data-mode="rayFlash">Flash</button>
+        <button class="toggle-btn ray-mode" data-mode="rayHzColor">Cor Hz</button>
+        <button class="toggle-btn ray-mode" data-mode="rayHypno">Hipnose</button>
+        <button class="toggle-btn ray-mode" data-mode="rayInvert">Inverter</button>
+        <button class="toggle-btn ray-mode" data-mode="raySpiral">Espiral</button>
+        <button class="toggle-btn ray-mode" data-mode="rayStraight">Reto</button>
+        <button class="toggle-btn ray-mode col-span-2" data-mode="rayKaleido">Caleidoscópio</button>
+        <button class="toggle-btn ray-mode" data-mode="rayRainbow">Arco-Íris</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 text-[9px] font-bold">
+        <div>
+          <div class="flex justify-between mb-0.5"><span class="text-gray-400">Alcance</span><span id="val-ray-dist" class="text-blue-400">60%</span></div>
+          <input type="range" id="input-ray-dist" min="5" max="100" value="60" class="w-full">
+        </div>
+        <div>
+          <div class="flex justify-between mb-0.5"><span class="text-gray-400">Força Raios</span><span id="val-ray-int" class="text-blue-400">45</span></div>
+          <input type="range" id="input-ray-int" min="0" max="150" value="45" class="w-full">
+        </div>
+      </div>
+      <div id="ray-colors" class="flex flex-wrap gap-1"></div>
+    </div>
+  </aside>
+
+  <script>
+    const res = 112;
+    const gRes = res + 1;
+    const total = gRes * gRes;
+    const hField = new Float32Array(total);
+    const vField = new Float32Array(total);
+    const pmlField = new Float32Array(total);
+    for (let y = 0; y < gRes; y++) {
+      const ny = (y / res) * 2 - 1;
+      for (let x = 0; x < gRes; x++) {
+        const nx = (x / res) * 2 - 1;
+        const r = Math.sqrt(nx * nx + ny * ny);
+        pmlField[y * gRes + x] = r > 0.80 ? Math.max(0.72, 1.0 - ((r - 0.80) / 0.20) * 0.28) : 1.0;
+      }
+    }
+
+    const PARAMS = {
+      size: 16, gain: 32,
+      rayCount: 0, rayDistPercent: 60, rayIntensity: 45,
+      rayPulse: false, rayRotate: false, rayCycle: false,
+      ray8: false, rayVortex: false, rayJump: false,
+      rayFlash: false, rayHzColor: false, rayHypno: false,
+      rayInvert: false, raySpiral: false, rayStraight: false,
+      rayKaleido: false, rayRainbow: false,
+      rayRotationOffset: 0, lastJumpTime: 0, jumpInvert: false,
+      discoMode: false
+    };
+
+    let scene, camera, renderer, plateGeometry, plateMesh, plateMesh2;
+    let originalPositions = [];
+    let isTopView = false, isDualMesa = false, dualGap = 18;
+    let lights = [], rayLights = [], lightCounter = 0, selectedMH = null;
+    let helpersVisible = false, isDragging = false;
+    const raycaster = new THREE.Raycaster(), mouse = new THREE.Vector2();
+    const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -3.2);
+
+    let audioCtx, analyser, sourceNode, streamGain, silentSink, currentStream = null, activeStreamType = null;
+    let dataArray, timeDomainArray, oscNode = null, oscGain = null;
+    let smoothedVolume = 0, currentHz = 0, manualHz = 0, bassEnvelope = 0, beatPulse = 0, wavePhase = 0, time = 0;
+    let lastFrameTime = 0, waterActive = true;
+
+    function init() {
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x020204);
+      camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 1000);
+      updateCamera();
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(1);
+      document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+      plateGeometry = new THREE.PlaneGeometry(PARAMS.size, PARAMS.size, res, res);
+      plateGeometry.rotateX(-Math.PI / 2);
+      const pos = plateGeometry.attributes.position.array;
+      for (let i = 0; i < pos.length; i++) originalPositions.push(pos[i]);
+
+      const plateMaterial = new THREE.MeshStandardMaterial({
+        color: 0x060609, metalness: 0.94, roughness: 0.10, emissive: 0x000000, emissiveIntensity: 0
+      });
+      plateMesh = new THREE.Mesh(plateGeometry, plateMaterial);
+      scene.add(plateMesh);
+      plateMesh2 = new THREE.Mesh(plateGeometry, plateMaterial);
+      plateMesh2.visible = false;
+      scene.add(plateMesh2);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.08));
+
+      addMovingHead('#3b82f6', [5.5, 3.2, 5.5], 85);
+      addMovingHead('#ef4444', [-5.5, 3.2, -5.5], 85);
+      addMovingHead('#d4af37', [0, 6.0, 0], 45);
+
+      setupUI();
+      setupInteractions();
+      animate();
+    }
+
+    function updateCamera() {
+      const extra = isDualMesa ? Math.max(0, (dualGap - 14) * 0.72) : 0;
+      if (isTopView) {
+        camera.position.set(0, 24 + extra * 1.15, 0.001);
+      } else {
+        camera.position.set(0, 16 + extra * 0.65, 19 + extra * 0.85);
+      }
+      camera.lookAt(0, 0, 0);
+    }
+
+    function addMovingHead(hex, pos, intensity) {
+      lightCounter++;
+      const pivot = new THREE.Group();
+      pivot.position.set(...pos);
+      scene.add(pivot);
+
+      const helper = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), new THREE.MeshBasicMaterial({ color: hex }));
+      helper.visible = helpersVisible;
+      pivot.add(helper);
+
+      const entry = {
+        id: lightCounter, pivot, helper, beams: [],
+        pan: 0, tilt: 0, baseIntensity: intensity, beamCount: 1,
+        baseColor: new THREE.Color(hex),
+        updateBeams(count) {
+          this.beams.forEach(b => { pivot.remove(b.target); pivot.remove(b); });
+          this.beams = [];
+          this.beamCount = count;
+          for (let i = 0; i < count; i++) {
+            const spot = new THREE.SpotLight(this.baseColor, this.baseIntensity / 15, 55, 0.55, 0.7, 1.4);
+            spot.position.set(0, 0, 0);
+            const target = new THREE.Object3D();
+            const spread = count > 1 ? ((i / (count - 1)) - 0.5) * 1.2 : 0;
+            target.position.set(Math.sin(spread) * 5 - pos[0] * 0.5, -pos[1], Math.cos(spread) * 5 - 5 - pos[2] * 0.5);
+            pivot.add(target);
+            spot.target = target;
+            pivot.add(spot);
+            this.beams.push(spot);
+          }
+        }
+      };
+      entry.updateBeams(1);
+      lights.push(entry);
+      selectMH(entry);
+    }
+
+    function selectMH(entry) {
+      selectedMH = entry;
+      if (entry) dragPlane.constant = -entry.pivot.position.y;
+      syncMHUI();
+    }
+
+    function syncMHUI() {
+      const lbl = document.getElementById('mh-label');
+      if (!selectedMH || lights.length === 0) { lbl.innerText = 'Sem Luzes'; return; }
+      const idx = lights.indexOf(selectedMH);
+      lbl.innerText = `Moving Head ${idx + 1} / ${lights.length}`;
+      document.getElementById('mh-color').value = '#' + selectedMH.baseColor.getHexString();
+      document.getElementById('mh-int').value = Math.round(selectedMH.baseIntensity);
+      document.getElementById('val-mh-int').innerText = Math.round(selectedMH.baseIntensity);
+      document.getElementById('mh-beams').value = selectedMH.beamCount;
+      document.getElementById('val-mh-beams').innerText = selectedMH.beamCount;
+      document.getElementById('mh-pan').value = Math.round(selectedMH.pan);
+      document.getElementById('val-mh-pan').innerText = Math.round(selectedMH.pan) + '°';
+      document.getElementById('mh-tilt').value = Math.round(selectedMH.tilt);
+      document.getElementById('val-mh-tilt').innerText = Math.round(selectedMH.tilt) + '%';
+      document.getElementById('mh-y').value = selectedMH.pivot.position.y.toFixed(1);
+      document.getElementById('val-mh-y').innerText = selectedMH.pivot.position.y.toFixed(1) + 'm';
+    }
+
+    function updateRayLights() {
+      rayLights.forEach(rl => scene.remove(rl.light));
+      rayLights = [];
+      const container = document.getElementById('ray-colors');
+      container.innerHTML = '';
+      for (let i = 0; i < PARAMS.rayCount; i++) {
+        const angle = (i / PARAMS.rayCount) * Math.PI * 2;
+        const hex = '#3b82f6';
+        const light = new THREE.PointLight(hex, PARAMS.rayIntensity / 25, 12, 1.8);
+        scene.add(light);
+        const cp = document.createElement('input');
+        cp.type = 'color'; cp.value = hex; cp.className = 'w-5 h-5 rounded cursor-pointer';
+        cp.oninput = (e) => light.color.set(e.target.value);
+        container.appendChild(cp);
+        rayLights.push({ light, angle, offset: Math.random() * Math.PI });
+      }
+    }
+
+    function updateRayPositions() {
+      const maxDist = PARAMS.size / 2;
+      const baseDist = (PARAMS.rayDistPercent / 100) * maxDist;
+      const rhythmSpeed = 4.0 + smoothedVolume * 10.0;
+      const scaledInt = PARAMS.rayIntensity / 25;
+
+      if (PARAMS.rayJump && smoothedVolume > 1.2 && time - PARAMS.lastJumpTime > 0.08) {
+        PARAMS.rayRotationOffset += (Math.random() - 0.5) * 2.0;
+        PARAMS.jumpInvert = !PARAMS.jumpInvert;
+        PARAMS.lastJumpTime = time;
+      }
+      if (PARAMS.rayRotate) PARAMS.rayRotationOffset += 0.015;
+      if (PARAMS.rayFlash && smoothedVolume > 1.1 && Math.random() > 0.7) {
+        rayLights.forEach(rl => rl.light.intensity = 12);
+        return;
+      }
+
+      rayLights.forEach((rl, i) => {
+        let d = baseDist;
+        let finalAngle = rl.angle + PARAMS.rayRotationOffset;
+        const yPos = 1.4;
+        let prog = (time * rhythmSpeed) % 1.5;
+        if (PARAMS.jumpInvert) prog = 1.5 - prog;
+        const activeProg = PARAMS.rayInvert ? (1.5 - prog) : prog;
+
+        if (PARAMS.rayStraight) { d = activeProg * baseDist; rl.light.intensity = scaledInt * Math.sin((prog / 1.5) * Math.PI); }
+        if (PARAMS.rayHypno) { d = activeProg * baseDist; finalAngle += activeProg * 6.0; rl.light.intensity = scaledInt * Math.sin((prog / 1.5) * Math.PI); }
+        if (PARAMS.rayKaleido) {
+          const slice = (Math.PI * 2) / 6;
+          d = activeProg * baseDist;
+          finalAngle += activeProg * 2.0;
+          finalAngle = Math.floor(finalAngle / slice) * slice + Math.abs((finalAngle % slice) - slice / 2);
+          rl.light.intensity = scaledInt * Math.sin((prog / 1.5) * Math.PI);
+        }
+        if (PARAMS.raySpiral) { finalAngle += time * 2.0 + i * 0.5; d = (Math.sin(time * 2.0 + i * 0.3) * 0.5 + 0.5) * baseDist; }
+        if (PARAMS.ray8) {
+          const loopT = (time * 1.5 + i * 0.2) % (Math.PI * 2);
+          rl.light.position.set(Math.sin(loopT) * baseDist, yPos, Math.sin(loopT * 2) * baseDist * 0.5);
+          if (!PARAMS.rayCycle && !PARAMS.rayRainbow && !PARAMS.rayHzColor) rl.light.intensity = scaledInt;
+          return;
+        }
+        if (PARAMS.rayVortex) {
+          const vT = (time * 3.0 + (i / rayLights.length) * Math.PI * 2) % 2.0;
+          d = (vT / 2.0) * baseDist; finalAngle += vT * 4.0;
+          rl.light.intensity = scaledInt * (1.0 - vT / 2.0);
+        }
+        if (PARAMS.rayPulse) d += Math.sin(time * 3 + rl.offset) * 2.0;
+        rl.light.position.set(Math.cos(finalAngle) * d, yPos, Math.sin(finalAngle) * d);
+
+        if (PARAMS.rayCycle || PARAMS.rayRainbow || PARAMS.rayHzColor) {
+          let h = 0;
+          if (PARAMS.rayCycle) h = (time * 0.2) % 1;
+          if (PARAMS.rayRainbow) h = (i / rayLights.length + time * 0.3) % 1;
+          if (PARAMS.rayHzColor) h = (Math.max(currentHz, manualHz) / 2000) % 1;
+          rl.light.color.setHSL(h, 0.9, 0.55);
+        } else if (!PARAMS.rayStraight && !PARAMS.rayHypno && !PARAMS.rayKaleido && !PARAMS.rayVortex) {
+          rl.light.intensity = scaledInt;
+        }
+      });
+    }
+
+    async function ensureAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 2048;
+        analyser.smoothingTimeConstant = 0.65;
+        dataArray = new Uint8Array(analyser.frequencyBinCount);
+        timeDomainArray = new Float32Array(analyser.fftSize);
+        silentSink = audioCtx.createGain();
+        silentSink.gain.value = 0;
+        analyser.connect(silentSink);
+        silentSink.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') await audioCtx.resume();
+    }
+
+    async function toggleStream(type) {
+      await ensureAudio();
+      if (currentStream && activeStreamType === type) { stopAudio(); return; }
+      stopAudio();
+      try {
+        const stream = type === 'mic'
+          ? await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
+          : await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+        currentStream = stream;
+        activeStreamType = type;
+        sourceNode = audioCtx.createMediaStreamSource(stream);
+        streamGain = audioCtx.createGain();
+        streamGain.gain.value = 2.5;
+        sourceNode.connect(streamGain);
+        streamGain.connect(analyser);
+        document.getElementById(type === 'mic' ? 'btn-mic' : 'btn-sys').classList.add('bg-blue-600');
+        document.getElementById(type === 'mic' ? 'btn-mic' : 'btn-sys').innerText = type === 'mic' ? '🎤 Microfone: ON' : '💻 Áudio PC: ON';
+      } catch (e) { console.error(e); }
+    }
+
+    async function setTone(hz) {
+      await ensureAudio();
+      manualHz = hz;
+      if (!oscNode) {
+        oscNode = audioCtx.createOscillator();
+        oscGain = audioCtx.createGain();
+        oscGain.gain.value = 0;
+        oscNode.connect(oscGain);
+        oscGain.connect(audioCtx.destination);
+        oscNode.start();
+      }
+      oscNode.frequency.setTargetAtTime(Math.max(20, hz), audioCtx.currentTime, 0.04);
+      oscGain.gain.setTargetAtTime(hz > 0 ? 0.08 : 0, audioCtx.currentTime, 0.08);
+    }
+
+    function stopAudio() {
+      if (currentStream) { currentStream.getTracks().forEach(t => t.stop()); currentStream = null; }
+      if (sourceNode) { sourceNode.disconnect(); sourceNode = null; }
+      activeStreamType = null;
+      manualHz = 0;
+      if (oscGain && audioCtx) oscGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
+      document.getElementById('btn-mic').classList.remove('bg-blue-600');
+      document.getElementById('btn-mic').innerText = '🎤 Microfone: OFF';
+      document.getElementById('btn-sys').classList.remove('bg-blue-600');
+      document.getElementById('btn-sys').innerText = '💻 Áudio PC: OFF';
+    }
+
+    function setupUI() {
+      document.getElementById('btn-mic').onclick = () => toggleStream('mic');
+      document.getElementById('btn-sys').onclick = () => toggleStream('sys');
+      document.getElementById('btn-stop').onclick = stopAudio;
+      document.querySelectorAll('.hz-btn').forEach(b => b.onclick = () => setTone(parseFloat(b.dataset.hz)));
+      document.getElementById('btn-view').onclick = () => { isTopView = !isTopView; updateCamera(); };
+
+      document.getElementById('btn-prev-mh').onclick = () => {
+        if (!lights.length) return;
+        selectMH(lights[(lights.indexOf(selectedMH) - 1 + lights.length) % lights.length]);
+      };
+      document.getElementById('btn-next-mh').onclick = () => {
+        if (!lights.length) return;
+        selectMH(lights[(lights.indexOf(selectedMH) + 1) % lights.length]);
+      };
+      document.getElementById('btn-add-mh').onclick = () => {
+        const a = Math.random() * Math.PI * 2;
+        addMovingHead('#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0'), [Math.cos(a) * 5, 3.5, Math.sin(a) * 5], 85);
+      };
+      document.getElementById('btn-del-mh').onclick = () => {
+        if (!selectedMH) return;
+        const idx = lights.indexOf(selectedMH);
+        scene.remove(selectedMH.pivot);
+        lights.splice(idx, 1);
+        selectMH(lights[Math.min(idx, lights.length - 1)] || null);
+      };
+
+      document.getElementById('btn-disco').onclick = (e) => { PARAMS.discoMode = !PARAMS.discoMode; e.target.classList.toggle('active', PARAMS.discoMode); };
+      document.getElementById('btn-helpers').onclick = (e) => {
+        helpersVisible = !helpersVisible;
+        lights.forEach(l => l.helper.visible = helpersVisible);
+        e.target.classList.toggle('active', helpersVisible);
+      };
+
+      document.getElementById('mh-color').oninput = (e) => {
+        if (!selectedMH) return;
+        selectedMH.baseColor.set(e.target.value);
+        selectedMH.helper.material.color.set(e.target.value);
+        selectedMH.beams.forEach(b => b.color.set(e.target.value));
+      };
+      document.getElementById('mh-int').oninput = (e) => {
+        if (!selectedMH) return;
+        selectedMH.baseIntensity = parseFloat(e.target.value);
+        selectedMH.beams.forEach(b => b.intensity = selectedMH.baseIntensity / 15);
+        document.getElementById('val-mh-int').innerText = Math.round(selectedMH.baseIntensity);
+      };
+      document.getElementById('mh-beams').oninput = (e) => {
+        if (!selectedMH) return;
+        const c = parseInt(e.target.value);
+        selectedMH.updateBeams(c);
+        document.getElementById('val-mh-beams').innerText = c;
+      };
+      document.getElementById('mh-pan').oninput = (e) => {
+        if (!selectedMH) return;
+        selectedMH.pan = parseFloat(e.target.value);
+        selectedMH.pivot.rotation.y = (selectedMH.pan * Math.PI) / 180;
+        document.getElementById('val-mh-pan').innerText = Math.round(selectedMH.pan) + '°';
+      };
+      document.getElementById('mh-tilt').oninput = (e) => {
+        if (!selectedMH) return;
+        selectedMH.tilt = parseFloat(e.target.value);
+        selectedMH.pivot.rotation.x = (selectedMH.tilt / 100) * (Math.PI / 2);
+        document.getElementById('val-mh-tilt').innerText = Math.round(selectedMH.tilt) + '%';
+      };
+      document.getElementById('mh-y').oninput = (e) => {
+        if (!selectedMH) return;
+        const y = parseFloat(e.target.value);
+        selectedMH.pivot.position.y = y;
+        dragPlane.constant = -y;
+        document.getElementById('val-mh-y').innerText = y.toFixed(1) + 'm';
+      };
+
+      function dpadMove(dz, dy, rotDeg) {
+        if (!selectedMH) return;
+        const p = selectedMH.pivot.position;
+        if (rotDeg) {
+          const rad = (rotDeg * Math.PI) / 180;
+          const c = Math.cos(rad), s = Math.sin(rad);
+          const nx = p.x * c - p.z * s, nz = p.x * s + p.z * c;
+          p.x = nx; p.z = nz;
+        }
+        p.z = Math.max(-14, Math.min(14, p.z + dz));
+        p.y = Math.max(0.8, Math.min(15, p.y + dy));
+        dragPlane.constant = -p.y;
+        syncMHUI();
+      }
+      document.getElementById('dpad-up').onclick = () => dpadMove(-1.0, 0.3, 0);
+      document.getElementById('dpad-down').onclick = () => dpadMove(1.0, -0.3, 0);
+      document.getElementById('dpad-left').onclick = () => dpadMove(0, 0, -18);
+      document.getElementById('dpad-right').onclick = () => dpadMove(0, 0, 18);
+      document.getElementById('dpad-center').onclick = () => { if (selectedMH) { selectedMH.pivot.position.set(0, 4.5, 4.5); syncMHUI(); } };
+
+      document.getElementById('btn-dual').onclick = (e) => {
+        isDualMesa = !isDualMesa;
+        e.target.classList.toggle('active', isDualMesa);
+        e.target.innerText = isDualMesa ? '2 Mesas (ON)' : '1 Mesa';
+        document.getElementById('dual-gap-box').classList.toggle('hidden', !isDualMesa);
+        plateMesh.position.x = isDualMesa ? -dualGap / 2 : 0;
+        plateMesh2.position.x = dualGap / 2;
+        plateMesh2.visible = isDualMesa;
+        updateCamera();
+      };
+      document.getElementById('slider-dual-gap').oninput = (e) => {
+        dualGap = parseFloat(e.target.value);
+        document.getElementById('val-dual-gap').innerText = dualGap + 'm';
+        if (isDualMesa) {
+          plateMesh.position.x = -dualGap / 2;
+          plateMesh2.position.x = dualGap / 2;
+          updateCamera();
+        }
+      };
+
+      document.getElementById('input-rays').oninput = (e) => {
+        PARAMS.rayCount = parseInt(e.target.value);
+        document.getElementById('val-rays').innerText = PARAMS.rayCount;
+        updateRayLights();
+      };
+      document.getElementById('input-ray-dist').oninput = (e) => {
+        PARAMS.rayDistPercent = parseFloat(e.target.value);
+        document.getElementById('val-ray-dist').innerText = Math.round(PARAMS.rayDistPercent) + '%';
+      };
+      document.getElementById('input-ray-int').oninput = (e) => {
+        PARAMS.rayIntensity = parseFloat(e.target.value);
+        document.getElementById('val-ray-int').innerText = Math.round(PARAMS.rayIntensity);
+      };
+      document.querySelectorAll('.ray-mode').forEach(b => {
+        b.onclick = () => {
+          const m = b.dataset.mode;
+          PARAMS[m] = !PARAMS[m];
+          b.classList.toggle('active', PARAMS[m]);
+        };
+      });
+    }
+
+    function setupInteractions() {
+      window.addEventListener('mousedown', (e) => {
+        if (e.target.closest('aside') || e.target.closest('header') || !selectedMH) return;
+        isDragging = true;
+        updateDrag(e);
+      });
+      window.addEventListener('mousemove', (e) => { if (isDragging) updateDrag(e); });
+      window.addEventListener('mouseup', () => isDragging = false);
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    }
+
+    function updateDrag(e) {
+      mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(mouse, camera);
+      const pt = new THREE.Vector3();
+      if (raycaster.ray.intersectPlane(dragPlane, pt)) {
+        const limX = isDualMesa ? (dualGap / 2 + 12) : 12;
+        selectedMH.pivot.position.x = Math.max(-limX, Math.min(limX, pt.x));
+        selectedMH.pivot.position.z = Math.max(-12, Math.min(12, pt.z));
+      }
+    }
+
+    function computeGridNormals() {
+      const pos = plateGeometry.attributes.position.array;
+      const normAttr = plateGeometry.attributes.normal;
+      const norm = normAttr.array;
+      const inv2Cell = 1.0 / (2.0 * (PARAMS.size / res));
+      for (let y = 0; y < gRes; y++) {
+        const ym = y > 0 ? y - 1 : 0, yp = y < res ? y + 1 : res;
+        const row = y * gRes, rowM = ym * gRes, rowP = yp * gRes;
+        for (let x = 0; x < gRes; x++) {
+          const xm = x > 0 ? x - 1 : 0, xp = x < res ? x + 1 : res;
+          const nx = (pos[(row + xm) * 3 + 1] - pos[(row + xp) * 3 + 1]) * inv2Cell;
+          const nz = (pos[(rowM + x) * 3 + 1] - pos[(rowP + x) * 3 + 1]) * inv2Cell;
+          const invLen = 1.0 / Math.sqrt(nx * nx + 1.0 + nz * nz);
+          const n3 = (row + x) * 3;
+          norm[n3] = nx * invLen; norm[n3 + 1] = invLen; norm[n3 + 2] = nz * invLen;
+        }
+      }
+      normAttr.needsUpdate = true;
+    }
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      if (document.hidden) return;
+      if (now && now - lastFrameTime < 18) return;
+      lastFrameTime = now || performance.now();
+      time += 0.015;
+
+      if (analyser && currentStream) {
+        analyser.getByteFrequencyData(dataArray);
+        analyser.getFloatTimeDomainData(timeDomainArray);
+        let sumSq = 0;
+        for (let i = 0; i < timeDomainArray.length; i++) sumSq += timeDomainArray[i] * timeDomainArray[i];
+        const timeRms = Math.sqrt(sumSq / timeDomainArray.length);
+        const binWidth = audioCtx.sampleRate / analyser.fftSize;
+        const minBin = Math.max(2, Math.floor(45 / binWidth));
+        const maxBin = Math.min(dataArray.length - 1, Math.floor(3500 / binWidth));
+        const bassMax = Math.min(maxBin, Math.floor(220 / binWidth));
+        let bandE = 0, cnt = 0, bassE = 0, bassCnt = 0, peakV = 0, peakI = minBin;
+        for (let i = minBin; i <= maxBin; i++) {
+          const v = dataArray[i];
+          bandE += v * v; cnt++;
+          if (i <= bassMax) { bassE += v * v; bassCnt++; }
+          if (v > peakV) { peakV = v; peakI = i; }
+        }
+        const bassRaw = Math.sqrt(bassE / Math.max(1, bassCnt)) / 255;
+        bassEnvelope = bassRaw > bassEnvelope ? bassEnvelope * 0.55 + bassRaw * 0.45 : bassEnvelope * 0.88 + bassRaw * 0.12;
+        beatPulse = Math.max(beatPulse * 0.82, Math.max(0, bassRaw - bassEnvelope * 0.85) * 2.8);
+        const activeRms = Math.max(Math.sqrt(bandE / Math.max(1, cnt)) / 255, timeRms * 2.2, bassEnvelope * 1.15);
+        document.getElementById('vu-bar').style.width = Math.min(100, Math.round(activeRms * 320)) + '%';
+        if (activeRms > 0.004 || peakV > 8) {
+          smoothedVolume = smoothedVolume * 0.55 + Math.min(2.0, (activeRms + beatPulse * 0.35) * 4.5) * 0.45;
+          currentHz = currentHz * 0.82 + Math.max(55, peakI * binWidth) * 0.18;
+        } else {
+          smoothedVolume *= 0.88; currentHz *= 0.94;
+        }
+      } else if (manualHz > 0) {
+        currentHz = manualHz;
+        smoothedVolume = 1.1;
+      } else {
+        smoothedVolume *= 0.88; currentHz *= 0.92;
+      }
+
+      const effectiveHz = Math.max(currentHz, manualHz);
+      document.getElementById('hud-hz').innerText = Math.round(effectiveHz) + ' Hz';
+
+      if (PARAMS.discoMode && lights.length) {
+        lights.forEach((l, idx) => {
+          l.pivot.rotation.y = time * 0.9 + idx * 1.5;
+          const mult = 0.6 + smoothedVolume * 1.2;
+          l.beams.forEach(b => b.intensity = (l.baseIntensity * mult) / 15);
+        });
+      }
+      if (rayLights.length) updateRayPositions();
+
+      const harmonicBreath = manualHz > 0 ? (0.72 + 0.28 * Math.sin(time * 2.4)) : (1.0 + beatPulse * 0.55);
+      const fluidVol = Math.min(1.15, smoothedVolume * harmonicBreath);
+
+      const pos = plateGeometry.attributes.position.array;
+      if (fluidVol > 0.0005 && effectiveHz > 5) {
+        waterActive = true;
+        wavePhase += 0.095 + Math.min(0.24, (effectiveHz / 1200) * 0.16);
+        const cx = Math.floor(res / 2), cy = Math.floor(res / 2);
+        const drive = Math.sin(wavePhase) * fluidVol * 0.085;
+        for (let dy = -5; dy <= 5; dy++) {
+          for (let dx = -5; dx <= 5; dx++) {
+            const d2 = dx * dx + dy * dy;
+            if (d2 <= 25) vField[(cy + dy) * gRes + (cx + dx)] += drive * Math.exp(-d2 / 9.0);
+          }
+        }
+        for (let sub = 0; sub < 2; sub++) {
+          for (let y = 1; y < gRes - 1; y++) {
+            const row = y * gRes;
+            for (let x = 1; x < gRes - 1; x++) {
+              const i = row + x;
+              const avg = (hField[i - 1] + hField[i + 1] + hField[i - gRes] + hField[i + gRes]) * 0.25;
+              vField[i] = (vField[i] + (avg - hField[i]) * 0.24) * 0.985 * pmlField[i];
+            }
+          }
+          for (let y = 1; y < gRes - 1; y++) {
+            const row = y * gRes;
+            for (let x = 1; x < gRes - 1; x++) {
+              const i = row + x;
+              const avg = (hField[i - 1] + hField[i + 1] + hField[i - gRes] + hField[i + gRes]) * 0.25;
+              hField[i] = (hField[i] + vField[i]) * 0.96 + avg * 0.04;
+            }
+          }
+        }
+        for (let i = 0; i < pos.length; i += 3) {
+          pos[i] = originalPositions[i];
+          pos[i + 2] = originalPositions[i + 2];
+          pos[i + 1] = Math.tanh(hField[i / 3] * 0.85) * 1.55;
+        }
+        plateGeometry.attributes.position.needsUpdate = true;
+        computeGridNormals();
+      } else if (waterActive) {
+        waterActive = false;
+        hField.fill(0); vField.fill(0);
+        for (let i = 0; i < pos.length; i += 3) pos[i + 1] = 0;
+        plateGeometry.attributes.position.needsUpdate = true;
+        computeGridNormals();
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>
