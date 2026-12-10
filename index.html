@@ -956,7 +956,7 @@
     let activeMesa = 'water_pure';
 
     // Matriz de Ondas para Fusão / Solver 2D Hidrodinâmico
-    const res = 160;
+    const res = 112;
     const total = (res + 1) * (res + 1);
     const hField = new Float32Array(total);
     const vField = new Float32Array(total);
@@ -975,9 +975,9 @@
       }
     })();
 
-    // Sistema de 28.000 Microgrãos de Areia Reais (Mesa 2: Chladni Sand)
+    // Sistema de 14.000 Microgrãos de Areia Reais (Mesa 2: Chladni Sand)
     let sandPoints = null;
-    const SAND_COUNT = 28000;
+    const SAND_COUNT = 14000;
     const sandXY = new Float32Array(SAND_COUNT * 2);
 
     // Sistema de Partículas Aéreas (Fluxo Generativo)
@@ -1026,7 +1026,7 @@
       sandSpeed: 0.70,
       mirrorMode: true,
       size: 16,
-      res: 160,
+      res: 112,
       rayCount: 0,
       rayDistPercent: 55,
       rayIntensity: 45,
@@ -1064,7 +1064,7 @@
 
       renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
       renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
+      renderer.setPixelRatio(1);
       document.getElementById('container').appendChild(renderer.domElement);
 
       // Placa / Superfície da Água 16x16 com 160x160 divisões (ZERO BACIA, ZERO BORDA)
@@ -1135,7 +1135,7 @@
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
       const mat = new THREE.PointsMaterial({
-        size: 0.085,
+        size: 0.10,
         vertexColors: true,
         transparent: true,
         opacity: 0.92
@@ -2449,9 +2449,47 @@
     // ============================================================================
     // LOOP PRINCIPAL DE RENDERIZAÇÃO E FÍSICA
     // ============================================================================
-    function animate() {
+    let lastFrameTime = 0;
+    let hudFrameCounter = 0;
+    let cachedHudEls = null;
+    let lastHzText = '', lastPatternText = '', lastMnText = '', lastWaterText = '', lastWaterClass = '', lastVuPct = -1;
+
+    function computeGridNormals() {
+      const posAttr = plateGeometry.attributes.position;
+      const normAttr = plateGeometry.attributes.normal;
+      const pos = posAttr.array;
+      const norm = normAttr.array;
+      const gRes = res + 1;
+      const inv2Cell = 1.0 / (2.0 * (PARAMS.size / res));
+
+      for (let y = 0; y < gRes; y++) {
+        const ym = y > 0 ? y - 1 : 0;
+        const yp = y < res ? y + 1 : res;
+        const row = y * gRes;
+        const rowM = ym * gRes;
+        const rowP = yp * gRes;
+        for (let x = 0; x < gRes; x++) {
+          const xm = x > 0 ? x - 1 : 0;
+          const xp = x < res ? x + 1 : res;
+          const idx = row + x;
+          const nx = (pos[(row + xm) * 3 + 1] - pos[(row + xp) * 3 + 1]) * inv2Cell;
+          const nz = (pos[(rowM + x) * 3 + 1] - pos[(rowP + x) * 3 + 1]) * inv2Cell;
+          const invLen = 1.0 / Math.sqrt(nx * nx + 1.0 + nz * nz);
+          const n3 = idx * 3;
+          norm[n3] = nx * invLen;
+          norm[n3 + 1] = invLen;
+          norm[n3 + 2] = nz * invLen;
+        }
+      }
+      normAttr.needsUpdate = true;
+    }
+
+    function animate(now) {
       requestAnimationFrame(animate);
       if (document.hidden) return;
+      if (now && now - lastFrameTime < 18) return;
+      lastFrameTime = now || performance.now();
+      hudFrameCounter++;
       time += 0.015;
 
       // 1. CAPTURA DE ÁUDIO COM RESPOSTA IMEDIATA
@@ -2500,13 +2538,24 @@
         const fftRms = Math.sqrt(bandEnergy / Math.max(1, count)) / 255.0;
         const activeRms = Math.max(fftRms, timeRms * 2.2);
 
-        // Atualização contínua do VU Meter no painel lateral
-        const vuBar = document.getElementById('mic-vu-bar');
-        const vuText = document.getElementById('mic-vu-text');
-        if (vuBar && vuText) {
+        // Atualização contínua do VU Meter no painel lateral (throttled)
+        if (!cachedHudEls) {
+          cachedHudEls = {
+            vuBar: document.getElementById('mic-vu-bar'),
+            vuText: document.getElementById('mic-vu-text'),
+            hzDisplay: document.getElementById('hz-display'),
+            patternName: document.getElementById('pattern-name'),
+            modeMn: document.getElementById('mode-mn'),
+            waterLbl: document.getElementById('water-state-lbl')
+          };
+        }
+        if (hudFrameCounter % 3 === 0 && cachedHudEls.vuBar && cachedHudEls.vuText) {
           const pct = Math.min(100, Math.round(activeRms * 320));
-          vuBar.style.width = pct + '%';
-          vuText.innerText = pct + '%';
+          if (pct !== lastVuPct) {
+            lastVuPct = pct;
+            cachedHudEls.vuBar.style.width = pct + '%';
+            cachedHudEls.vuText.innerText = pct + '%';
+          }
         }
 
         // Limiar ultra-responsivo para qualquer sinal real de microfone ou música do PC
@@ -2550,19 +2599,40 @@
         internalOscillator.frequency.setTargetAtTime(Math.max(20, effectiveHz), audioCtx.currentTime, 0.05);
       }
 
-      // Atualiza HUD
-      document.getElementById('hz-display').innerText = Math.round(effectiveHz);
+      // Atualiza HUD (throttled a cada 4 frames para evitar reflow de DOM)
       const modeInfo = getChladniModeForHz(effectiveHz);
-      document.getElementById('pattern-name').innerText = effectiveHz > 5 ? modeInfo.name : "Em Repouso (Silêncio)";
-      document.getElementById('mode-mn').innerText = `(m=${modeInfo.m}, n=${modeInfo.n})`;
-      
-      const waterLbl = document.getElementById('water-state-lbl');
-      if (smoothedVolume > 0.01) {
-        waterLbl.innerText = "Em Vibração Ativa (" + Math.round(smoothedVolume * 100) + "%)";
-        waterLbl.className = "font-bold text-cyan-300";
-      } else {
-        waterLbl.innerText = "Em Repouso (Silêncio)";
-        waterLbl.className = "font-bold text-emerald-400";
+      if (hudFrameCounter % 4 === 0) {
+        if (!cachedHudEls) {
+          cachedHudEls = {
+            vuBar: document.getElementById('mic-vu-bar'),
+            vuText: document.getElementById('mic-vu-text'),
+            hzDisplay: document.getElementById('hz-display'),
+            patternName: document.getElementById('pattern-name'),
+            modeMn: document.getElementById('mode-mn'),
+            waterLbl: document.getElementById('water-state-lbl')
+          };
+        }
+        const hzTxt = String(Math.round(effectiveHz));
+        if (hzTxt !== lastHzText && cachedHudEls.hzDisplay) {
+          lastHzText = hzTxt;
+          cachedHudEls.hzDisplay.innerText = hzTxt;
+        }
+        const patTxt = effectiveHz > 5 ? modeInfo.name : "Em Repouso (Silêncio)";
+        if (patTxt !== lastPatternText && cachedHudEls.patternName) {
+          lastPatternText = patTxt;
+          cachedHudEls.patternName.innerText = patTxt;
+        }
+        const mnTxt = `(m=${modeInfo.m}, n=${modeInfo.n})`;
+        if (mnTxt !== lastMnText && cachedHudEls.modeMn) {
+          lastMnText = mnTxt;
+          cachedHudEls.modeMn.innerText = mnTxt;
+        }
+        const wTxt = smoothedVolume > 0.01 ? ("Em Vibração Ativa (" + Math.round(smoothedVolume * 100) + "%)") : "Em Repouso (Silêncio)";
+        const wCls = smoothedVolume > 0.01 ? "font-bold text-cyan-300" : "font-bold text-emerald-400";
+        if (cachedHudEls.waterLbl) {
+          if (wTxt !== lastWaterText) { lastWaterText = wTxt; cachedHudEls.waterLbl.innerText = wTxt; }
+          if (wCls !== lastWaterClass) { lastWaterClass = wCls; cachedHudEls.waterLbl.className = wCls; }
+        }
       }
 
       updateAIDJ();
@@ -2740,13 +2810,13 @@
 
         if (meshDirty) {
           plateGeometry.attributes.position.needsUpdate = true;
-          plateGeometry.computeVertexNormals();
+          computeGridNormals();
         }
       }
 
       if (activeMesa === 'chladni_sand') {
         plateGeometry.attributes.position.needsUpdate = true;
-        plateGeometry.computeVertexNormals();
+        computeGridNormals();
       }
       renderer.render(scene, camera);
     }
