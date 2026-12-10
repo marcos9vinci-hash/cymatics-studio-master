@@ -231,138 +231,160 @@
     </div>
   </div>
 
-  <!-- MODAL ESTÚDIO DUAL: ILUMINAÇÃO 3D & GEOMETRIAS SAGRADAS (DUAS PARTES) -->
-  <div id="modal-lights-studio" class="fixed top-20 right-6 w-[800px] max-w-[95vw] max-h-[88vh] glass-ui rounded-3xl z-[150] p-5 hidden flex-col shadow-2xl overflow-hidden border border-white/15">
-    <!-- CABEÇALHO DO ESTÚDIO COM ABAS DUAS PARTES -->
-    <div class="flex justify-between items-center pb-3 mb-3 border-b border-white/10">
-      <div class="flex items-center gap-3">
-        <div class="flex bg-white/5 p-1 rounded-2xl border border-white/10">
-          <button id="tab-btn-lights" class="px-4 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-wider transition-all bg-blue-600 text-white shadow-lg flex items-center gap-1.5">
-            <span>💡</span> 1. Iluminação 3D
-          </button>
-          <button id="tab-btn-sacred" class="px-4 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-wider transition-all text-gray-400 hover:text-white flex items-center gap-1.5">
-            <span>🔯</span> 2. Geometrias Sagradas
-          </button>
-        </div>
+  <!-- MODAL ESTÚDIO COMPACTO: ILUMINAÇÃO 3D, MESA DUPLA & GEOMETRIAS SAGRADAS -->
+  <div id="modal-lights-studio" class="fixed top-20 right-6 w-[350px] max-w-[95vw] max-h-[85vh] glass-ui rounded-3xl z-[150] p-4 hidden flex-col shadow-2xl overflow-hidden border border-white/15">
+    <!-- CABEÇALHO COMPACTO COM ABAS -->
+    <div class="flex justify-between items-center pb-2.5 mb-3 border-b border-white/10">
+      <div class="flex bg-white/5 p-1 rounded-xl border border-white/10">
+        <button id="tab-btn-lights" class="px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider transition-all bg-blue-600 text-white shadow flex items-center gap-1">
+          <span>💡</span> Luzes 3D
+        </button>
+        <button id="tab-btn-sacred" class="px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider transition-all text-gray-400 hover:text-white flex items-center gap-1">
+          <span>🔯</span> Geometria
+        </button>
       </div>
-      <div class="flex items-center gap-2">
-        <button id="add-light-modal-btn" class="bg-blue-600 hover:bg-blue-500 text-white px-2.5 py-1 rounded-lg text-[8px] font-black uppercase">+ Nova Luz</button>
-        <button id="close-lights-modal" class="p-1.5 bg-white/5 hover:bg-white/10 rounded-lg text-white/50 hover:text-white">✕</button>
-      </div>
+      <button id="close-lights-modal" class="p-1.5 bg-white/5 hover:bg-white/10 rounded-lg text-white/50 hover:text-white text-xs">✕</button>
     </div>
 
-    <!-- CORPO DO ESTÚDIO: ABA 1 (ILUMINAÇÃO 3D) -->
+    <!-- ABA 1: CONTROLE SIMPLIFICADO DE ILUMINAÇÃO 3D + MESA DUPLA -->
     <div id="studio-tab-content-lights" class="space-y-3 overflow-y-auto custom-scroll pr-1 flex-1">
-      <div class="flex justify-between items-center bg-white/5 p-2 rounded-xl text-[8px] text-gray-300 font-bold">
-        <span>Marcador Visual na Mesa:</span>
-        <button id="toggle-light-helpers" class="px-2 py-0.5 rounded bg-white/10 text-gray-300 border border-white/20">Bolinhas 3D: OFF</button>
+      <!-- Seletor de Luminária (1 por vez) -->
+      <div class="flex items-center justify-between bg-white/5 p-2 rounded-2xl border border-white/10">
+        <button id="btn-prev-light" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-blue-600/40 text-white font-black flex items-center justify-center">◀</button>
+        <div class="flex items-center gap-2">
+          <input type="color" id="active-light-color" value="#3b82f6" class="w-6 h-6 rounded cursor-pointer">
+          <span id="active-light-label" class="text-[10px] font-black text-white uppercase">Luminária 1</span>
+        </div>
+        <button id="btn-next-light" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-blue-600/40 text-white font-black flex items-center justify-center">▶</button>
       </div>
 
-      <div>
-        <div class="text-[8px] font-black uppercase tracking-widest text-blue-400 mb-1.5">Luminárias Ativas (Selecione & Regule Altura Y, Ângulo e Posição):</div>
-        <div id="lights-list-modal" class="space-y-2"></div>
+      <div class="flex gap-1.5">
+        <button id="add-light-modal-btn" class="flex-1 py-1.5 bg-blue-600/30 hover:bg-blue-600/50 text-blue-200 border border-blue-500/40 rounded-xl text-[8px] font-black uppercase">+ Nova Luz</button>
+        <button id="btn-remove-active-light" class="px-3 py-1.5 bg-red-500/15 hover:bg-red-500/30 text-red-300 border border-red-500/30 rounded-xl text-[8px] font-black uppercase">Remover</button>
+        <button id="toggle-light-helpers" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 border border-white/15 text-[8px] font-black uppercase">Pontos: OFF</button>
       </div>
 
-      <div class="pt-2 border-t border-white/10">
-        <div class="text-[8px] font-black uppercase tracking-widest text-[#d4af37] mb-1.5">⚡ Raios Geométricos & Caleidoscópio:</div>
+      <!-- Controle Direcional Tipo Mão (D-Pad) -->
+      <div class="bg-[#070710] p-3 rounded-2xl border border-white/10 flex flex-col items-center gap-1.5">
+        <span class="text-[8px] font-black uppercase tracking-widest text-cyan-300">Mover Luminária (ou arraste na tela)</span>
+        <div class="grid grid-cols-3 gap-1.5 w-36 mt-1">
+          <div></div>
+          <button id="dpad-up" class="h-10 rounded-xl bg-white/10 hover:bg-blue-600 text-white font-black text-sm transition-all active:scale-95" title="Levar para frente / subir">▲</button>
+          <div></div>
+          <button id="dpad-left" class="h-10 rounded-xl bg-white/10 hover:bg-blue-600 text-white font-black text-sm transition-all active:scale-95" title="Girar à esquerda">◀</button>
+          <button id="dpad-center" class="h-10 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/40 text-cyan-300 font-black text-[9px] uppercase border border-cyan-500/30" title="Centralizar luz">●</button>
+          <button id="dpad-right" class="h-10 rounded-xl bg-white/10 hover:bg-blue-600 text-white font-black text-sm transition-all active:scale-95" title="Girar à direita">▶</button>
+          <div></div>
+          <button id="dpad-down" class="h-10 rounded-xl bg-white/10 hover:bg-blue-600 text-white font-black text-sm transition-all active:scale-95" title="Trazer para perto / descer">▼</button>
+          <div></div>
+        </div>
+      </div>
+
+      <!-- 2 Sliders Essenciais: Altura e Brilho -->
+      <div class="bg-white/5 p-3 rounded-2xl border border-white/10 space-y-2.5 text-[8px] font-bold text-gray-300">
         <div>
-          <div class="flex justify-between text-[9px] font-bold mb-1">
-            <span class="text-gray-400 uppercase">Nº de Raios (0 a 33)</span>
-            <span id="modal-val-rays" class="text-blue-400">0</span>
-          </div>
-          <input type="range" id="modal-input-rays" min="0" max="33" step="1" value="0" class="w-full">
+          <div class="flex justify-between mb-1"><span>Altura da Luminária</span><span id="active-light-h-val" class="text-cyan-300 font-mono">3.2m</span></div>
+          <input type="range" id="active-light-h" min="0.5" max="14" step="0.2" value="3.2" class="w-full accent-cyan-400">
         </div>
-        <div class="grid grid-cols-3 gap-1 mt-2">
-          <button id="modal-btn-ray-pulse" class="toggle-btn">Pulsar</button>
-          <button id="modal-btn-ray-rotate" class="toggle-btn">Girar</button>
-          <button id="modal-btn-ray-cycle" class="toggle-btn">Cores</button>
-          <button id="modal-btn-ray-8" class="toggle-btn">8 Loop</button>
-          <button id="modal-btn-ray-vortex" class="toggle-btn">Vortex</button>
-          <button id="modal-btn-ray-jump" class="toggle-btn">Salto</button>
+        <div>
+          <div class="flex justify-between mb-1"><span>Brilho / Força</span><span id="active-light-int-val" class="text-blue-400 font-mono">85</span></div>
+          <input type="range" id="active-light-int" min="0" max="200" step="1" value="85" class="w-full accent-blue-400">
         </div>
-        <button id="modal-btn-ray-kaleido" class="toggle-btn w-full bg-blue-500/20 border-blue-500/40 py-1.5 mt-1.5">Caleidoscópio Original</button>
-        <div class="grid grid-cols-2 gap-2 pt-2">
-          <div>
-            <div class="flex justify-between text-[8px] font-bold mb-0.5"><span class="text-gray-400">Alcance</span><span id="modal-val-ray-dist" class="text-blue-400">55%</span></div>
-            <input type="range" id="modal-input-ray-dist" min="5" max="100" value="55" class="w-full">
-          </div>
-          <div>
-            <div class="flex justify-between text-[8px] font-bold mb-0.5"><span class="text-gray-400">Força Luz</span><span id="modal-val-ray-int" class="text-blue-400">45</span></div>
-            <input type="range" id="modal-input-ray-int" min="0" max="150" value="45" class="w-full">
-          </div>
-        </div>
-        <div id="modal-ray-colors" class="flex flex-wrap gap-1 pt-1.5"></div>
       </div>
+
+      <!-- Duplicar Mesa e Afastamento -->
+      <div class="bg-white/5 p-3 rounded-2xl border border-amber-500/20 space-y-2">
+        <div class="flex justify-between items-center">
+          <span class="text-[9px] font-black uppercase text-[#d4af37]">🪞 Duplicar Mesa</span>
+          <button id="btn-dual-mesa" class="px-3 py-1 rounded-xl bg-white/10 text-gray-300 border border-white/20 text-[8px] font-black uppercase">1 Mesa</button>
+        </div>
+        <div id="dual-mesa-gap-box" class="hidden">
+          <div class="flex justify-between text-[8px] font-bold text-gray-300 mb-1">
+            <span>Afastamento entre Mesas</span>
+            <span id="val-dual-gap" class="text-[#d4af37] font-mono">18m</span>
+          </div>
+          <input type="range" id="slider-dual-gap" min="16" max="44" step="1" value="18" class="w-full accent-amber-400">
+        </div>
+      </div>
+
+      <!-- Raios Recolhíveis (Opcional) -->
+      <details class="bg-white/5 p-2.5 rounded-2xl border border-white/10">
+        <summary class="text-[8px] font-black uppercase tracking-widest text-[#d4af37] cursor-pointer select-none">⚡ Raios Caleidoscópio (Opcional)</summary>
+        <div class="pt-2.5 space-y-2">
+          <div>
+            <div class="flex justify-between text-[8px] font-bold mb-1">
+              <span class="text-gray-400 uppercase">Nº de Raios</span>
+              <span id="modal-val-rays" class="text-blue-400">0</span>
+            </div>
+            <input type="range" id="modal-input-rays" min="0" max="33" step="1" value="0" class="w-full">
+          </div>
+          <div class="grid grid-cols-3 gap-1">
+            <button id="modal-btn-ray-pulse" class="toggle-btn">Pulsar</button>
+            <button id="modal-btn-ray-rotate" class="toggle-btn">Girar</button>
+            <button id="modal-btn-ray-cycle" class="toggle-btn">Cores</button>
+            <button id="modal-btn-ray-8" class="toggle-btn">8 Loop</button>
+            <button id="modal-btn-ray-vortex" class="toggle-btn">Vortex</button>
+            <button id="modal-btn-ray-jump" class="toggle-btn">Salto</button>
+          </div>
+          <button id="modal-btn-ray-kaleido" class="toggle-btn w-full bg-blue-500/20 border-blue-500/40 py-1">Caleidoscópio Original</button>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <div class="flex justify-between text-[8px] font-bold mb-0.5"><span class="text-gray-400">Alcance</span><span id="modal-val-ray-dist" class="text-blue-400">55%</span></div>
+              <input type="range" id="modal-input-ray-dist" min="5" max="100" value="55" class="w-full">
+            </div>
+            <div>
+              <div class="flex justify-between text-[8px] font-bold mb-0.5"><span class="text-gray-400">Força</span><span id="modal-val-ray-int" class="text-blue-400">45</span></div>
+              <input type="range" id="modal-input-ray-int" min="0" max="150" value="45" class="w-full">
+            </div>
+          </div>
+          <div id="modal-ray-colors" class="flex flex-wrap gap-1 pt-1"></div>
+        </div>
+      </details>
     </div>
 
-    <!-- CORPO DO ESTÚDIO: ABA 2 (GEOMETRIAS SAGRADAS & OBSERVATÓRIO VISUAL) -->
-    <div id="studio-tab-content-sacred" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4 overflow-y-auto custom-scroll pr-1 flex-1">
-      <!-- Coluna Esquerda: Controles & Abertura -->
-      <div class="space-y-4">
-        <div>
-          <label class="text-[9px] font-black uppercase tracking-widest text-cyan-400 block mb-1.5">Padrão Geométrico Sagrado:</label>
-          <select id="modal-sacred-select" class="w-full bg-[#0d0d18] border border-white/15 rounded-xl p-2.5 text-[9px] font-bold text-white uppercase focus:border-cyan-400 outline-none">
-            <option value="ponto_central_1" selected>⦿ 1 Ponto Central (Físico Clássico - 1 Ponto)</option>
-            <option value="vesica_piscis">⚬ Vesica Piscis (Dualidade & Mandorla)</option>
-            <option value="triquetra">☘ Triquetra (3 Nós Nodais da Trindade)</option>
-            <option value="cruz_harmonica">➕ Cruz Harmônica (4 Quadrantes Sagrados)</option>
-            <option value="pentagrama">⭐ Pentagrama (5 Centros de Proporção Áurea)</option>
-            <option value="semente_vida">✿ Semente da Vida (Gênese 7 Centros a 60°)</option>
-            <option value="saraceni_8">✵ Octograma de Saraceni (8 Tronos Divinos)</option>
-            <option value="metatron_13">❂ Cubo de Metatron (13 Centros / Fruto da Vida)</option>
-            <option value="flor_vida_19">۞ Flor da Vida Expandida (19 Centros)</option>
-            <option value="auto_atlas">⚡ AUTO: Ressonância com Atlas Hz</option>
-          </select>
-        </div>
+    <!-- ABA 2: PAINEL ÚNICO COMPACTO DE GEOMETRIA SAGRADA -->
+    <div id="studio-tab-content-sacred" class="hidden flex-col items-center space-y-3 overflow-y-auto custom-scroll pr-1 flex-1">
+      <select id="modal-sacred-select" class="hidden">
+        <option value="ponto_central_1" selected>1 Ponto Central</option>
+        <option value="vesica_piscis">Vesica Piscis</option>
+        <option value="triquetra">Triquetra</option>
+        <option value="cruz_harmonica">Cruz Harmônica</option>
+        <option value="pentagrama">Pentagrama</option>
+        <option value="semente_vida">Semente da Vida</option>
+        <option value="saraceni_8">Octograma de Saraceni</option>
+        <option value="metatron_13">Cubo de Metatron</option>
+        <option value="flor_vida_19">Flor da Vida</option>
+        <option value="auto_atlas">AUTO: Atlas Hz</option>
+      </select>
 
-        <!-- CONTROLE DA ABERTURA / ESCALA -->
-        <div class="bg-white/5 p-3.5 rounded-2xl border border-white/10 space-y-2">
-          <div class="flex justify-between items-center text-[9px] font-bold">
-            <span class="text-gray-300 uppercase">Abertura dos Pontos de Vibração:</span>
-            <span id="lbl-sacred-scale" class="text-cyan-300 font-mono font-black text-xs">100% (Normal)</span>
-          </div>
-          <input type="range" id="slider-sacred-scale" min="0.15" max="2.5" step="0.05" value="1.0" class="w-full accent-cyan-400 cursor-pointer" title="Controla a abertura: concentrado no centro até expandido pela mesa">
-          <div class="flex justify-between text-[7px] text-gray-500 font-bold uppercase">
-            <span>0.15x Compacto (Centro)</span>
-            <span>1.0x Padrão</span>
-            <span>2.5x Totalmente Expandido</span>
-          </div>
-          <p class="text-[7.5px] text-gray-400 leading-relaxed pt-1">
-            Modifica a distância entre os cruzamentos da geometria sagrada na mesa d'água. Reduzir concentra os vórtices no núcleo central; expandir distribui os nós ressonantes por toda a superfície.
-          </p>
+      <!-- Navegador por Setas -->
+      <div class="w-full flex items-center justify-between bg-white/5 p-2 rounded-2xl border border-white/10">
+        <button id="btn-prev-sacred" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-cyan-500/30 text-white font-black flex items-center justify-center">◀</button>
+        <div class="text-center px-2 flex-1 min-w-0">
+          <div id="sacred-nav-title" class="text-[10px] font-black text-cyan-300 uppercase truncate">⦿ 1 Ponto Central</div>
+          <div id="canvas-node-count" class="text-[8px] text-[#d4af37] font-mono">1 Ponto Central</div>
         </div>
+        <button id="btn-next-sacred" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-cyan-500/30 text-white font-black flex items-center justify-center">▶</button>
+      </div>
 
-        <!-- TOGGLE HOLOGRAMA NA MESA -->
-        <div class="flex justify-between items-center bg-white/5 p-3 rounded-2xl border border-white/10">
-          <div>
-            <div class="text-[9px] font-black uppercase text-white">Traçado Sagrado na Mesa 3D:</div>
-            <div class="text-[7.5px] text-gray-400">Projeta as linhas e nós etéreos sobre a superfície da água</div>
-          </div>
-          <button id="toggle-hologram-btn" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-[8px] font-black uppercase hover:bg-cyan-500/30 transition-all">
+      <!-- Símbolo da Geometria -->
+      <div class="relative bg-[#030308] p-2.5 rounded-2xl border border-cyan-500/20 flex flex-col items-center">
+        <canvas id="sacred-geometry-canvas" width="210" height="210" class="rounded-xl border border-white/10 bg-[#020206]"></canvas>
+        <div class="w-full flex justify-between items-center mt-2 px-1">
+          <span id="canvas-hz-badge" class="text-[8px] text-[#d4af37] font-mono font-bold">0 Hz</span>
+          <button id="toggle-hologram-btn" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-[8px] font-black uppercase hover:bg-cyan-500/30 transition-all">
             Holograma: OFF
           </button>
         </div>
-
-        <!-- INFO CARD -->
-        <div id="modal-sacred-info" class="p-3 bg-[#0a0a16] border border-white/10 rounded-2xl text-[8px] text-gray-400 leading-relaxed space-y-1">
-          <span class="text-[#d4af37] font-black uppercase block">⦿ Ponto Central Único:</span>
-          Foco acústico central clássico do CymaScope. Produz ondas concêntricas puras e límpidas de Faraday sem interferências espúrias.
-        </div>
       </div>
 
-      <!-- Coluna Direita: O Observatório Visual da Geometria (Canvas 2D) -->
-      <div class="bg-[#030308] p-3.5 rounded-2xl border border-cyan-500/20 flex flex-col items-center justify-between shadow-inner">
-        <div class="w-full flex justify-between items-center pb-2 border-b border-white/10 text-[8px] font-black uppercase">
-          <span class="text-cyan-400 font-bold tracking-wider">Observatório Visual 2D (Tempo Real)</span>
-          <span id="canvas-hz-badge" class="text-[#d4af37] font-mono">0 Hz</span>
+      <!-- Barra de Expansão embaixo -->
+      <div class="w-full bg-white/5 p-3 rounded-2xl border border-white/10 space-y-1.5">
+        <div class="flex justify-between items-center text-[8px] font-bold">
+          <span class="text-gray-300 uppercase">Expansão / Abertura</span>
+          <span id="lbl-sacred-scale" class="text-cyan-300 font-mono font-black">100%</span>
         </div>
-        <div class="relative my-2">
-          <canvas id="sacred-geometry-canvas" width="280" height="280" class="rounded-xl border border-white/10 bg-[#020206] shadow-2xl"></canvas>
-        </div>
-        <div class="w-full flex justify-between items-center text-[7.5px] text-gray-400 font-bold uppercase pt-1">
-          <span id="canvas-node-count" class="text-cyan-300 font-mono">1 Ponto Central</span>
-          <span class="text-[#d4af37]">Cruzamentos Ativos</span>
-        </div>
+        <input type="range" id="slider-sacred-scale" min="0.15" max="2.5" step="0.05" value="1.0" class="w-full accent-cyan-400 cursor-pointer">
       </div>
     </div>
   </div>
@@ -816,14 +838,19 @@
         name: 'Triquetra (Trindade Sagrada a 120°)',
         icon: '☘',
         description: 'Geometria triangular trina com 3 vértices acústicos e cruzamentos internos.',
-        points: [
-          { x: 0.0, z: 0.38, weight: 0.75, phase: 0.0 },
-          { x: -0.329, z: -0.19, weight: 0.75, phase: Math.PI / 3 },
-          { x: 0.329, z: -0.19, weight: 0.75, phase: 2 * Math.PI / 3 },
-          { x: 0.148, z: 0.085, weight: 0.45, phase: 0.0 },
-          { x: -0.148, z: 0.085, weight: 0.45, phase: 0.0 },
-          { x: 0.0, z: -0.171, weight: 0.45, phase: 0.0 }
-        ]
+        points: (function() {
+          const pts = [];
+          const R = 0.38, r_in = 0.171;
+          for (let k = 0; k < 3; k++) {
+            const a = (k * 120 - 90) * Math.PI / 180;
+            pts.push({ x: +(R * Math.cos(a)).toFixed(4), z: +(R * Math.sin(a)).toFixed(4), weight: 0.75, phase: k * Math.PI / 3 });
+          }
+          for (let k = 0; k < 3; k++) {
+            const a = (k * 120 - 30) * Math.PI / 180;
+            pts.push({ x: +(r_in * Math.cos(a)).toFixed(4), z: +(r_in * Math.sin(a)).toFixed(4), weight: 0.45, phase: 0.0 });
+          }
+          return pts;
+        })()
       },
       'cruz_harmonica': {
         id: 'cruz_harmonica',
@@ -847,11 +874,11 @@
           const pts = [];
           const R = 0.44, r_in = R / (phi * phi);
           for (let k = 0; k < 5; k++) {
-            const a = (90 + k * 72) * Math.PI / 180;
+            const a = (k * 72 - 90) * Math.PI / 180;
             pts.push({ x: +(R * Math.cos(a)).toFixed(4), z: +(R * Math.sin(a)).toFixed(4), weight: 0.70, phase: k * Math.PI / 5 });
           }
           for (let k = 0; k < 5; k++) {
-            const a = (126 + k * 72) * Math.PI / 180;
+            const a = (k * 72 - 90 + 36) * Math.PI / 180;
             pts.push({ x: +(r_in * Math.cos(a)).toFixed(4), z: +(r_in * Math.sin(a)).toFixed(4), weight: 0.45, phase: 0.0 });
           }
           return pts;
@@ -866,11 +893,11 @@
           const pts = [{ x: 0.0, z: 0.0, weight: 1.0, phase: 0.0 }];
           const R = 0.36;
           for (let k = 0; k < 6; k++) {
-            const a = (k * 60) * Math.PI / 180;
+            const a = (k * 60 - 90) * Math.PI / 180;
             pts.push({ x: +(R * Math.cos(a)).toFixed(4), z: +(R * Math.sin(a)).toFixed(4), weight: 0.65, phase: 0.0 });
           }
           for (let k = 0; k < 6; k++) {
-            const a = (30 + k * 60) * Math.PI / 180;
+            const a = (k * 60 - 60) * Math.PI / 180;
             const r_p = R * Math.sqrt(3) * 0.5;
             pts.push({ x: +(r_p * Math.cos(a)).toFixed(4), z: +(r_p * Math.sin(a)).toFixed(4), weight: 0.40, phase: Math.PI / 3 });
           }
@@ -886,7 +913,7 @@
           const pts = [{ x: 0.0, z: 0.0, weight: 1.0, phase: 0.0 }];
           const R = 0.42;
           for (let k = 0; k < 8; k++) {
-            const a = (k * 45) * Math.PI / 180;
+            const a = (k * 45 - 90) * Math.PI / 180;
             pts.push({ x: +(R * Math.cos(a)).toFixed(4), z: +(R * Math.sin(a)).toFixed(4), weight: 0.60, phase: (k % 2) * Math.PI / 4 });
           }
           return pts;
@@ -901,11 +928,11 @@
           const pts = [{ x: 0.0, z: 0.0, weight: 1.0, phase: 0.0 }];
           const R1 = 0.26, R2 = 0.52;
           for (let k = 0; k < 6; k++) {
-            const a = (k * 60) * Math.PI / 180;
+            const a = (k * 60 - 90) * Math.PI / 180;
             pts.push({ x: +(R1 * Math.cos(a)).toFixed(4), z: +(R1 * Math.sin(a)).toFixed(4), weight: 0.65, phase: 0.0 });
           }
           for (let k = 0; k < 6; k++) {
-            const a = (k * 60) * Math.PI / 180;
+            const a = (k * 60 - 90) * Math.PI / 180;
             pts.push({ x: +(R2 * Math.cos(a)).toFixed(4), z: +(R2 * Math.sin(a)).toFixed(4), weight: 0.45, phase: Math.PI / 6 });
           }
           return pts;
@@ -920,15 +947,15 @@
           const pts = [{ x: 0.0, z: 0.0, weight: 1.0, phase: 0.0 }];
           const R1 = 0.24, R2 = 0.48;
           for (let k = 0; k < 6; k++) {
-            const a = (k * 60) * Math.PI / 180;
+            const a = (k * 60 - 90) * Math.PI / 180;
             pts.push({ x: +(R1 * Math.cos(a)).toFixed(4), z: +(R1 * Math.sin(a)).toFixed(4), weight: 0.60, phase: 0.0 });
           }
           for (let k = 0; k < 6; k++) {
-            const a = (k * 60) * Math.PI / 180;
+            const a = (k * 60 - 90) * Math.PI / 180;
             pts.push({ x: +(R2 * Math.cos(a)).toFixed(4), z: +(R2 * Math.sin(a)).toFixed(4), weight: 0.40, phase: 0.0 });
           }
           for (let k = 0; k < 6; k++) {
-            const a = (30 + k * 60) * Math.PI / 180;
+            const a = (k * 60 - 60) * Math.PI / 180;
             const r_p = R1 * Math.sqrt(3);
             pts.push({ x: +(r_p * Math.cos(a)).toFixed(4), z: +(r_p * Math.sin(a)).toFixed(4), weight: 0.35, phase: 0.0 });
           }
@@ -945,9 +972,16 @@
     // ============================================================================
     // ESTADO GLOBAL & THREE.JS
     // ============================================================================
-    let scene, camera, renderer, plateGeometry, plateMesh;
+    let scene, camera, renderer, plateGeometry, plateMesh, plateMesh2;
+    let sandPoints2 = null;
+    let sacredHologramGroup2 = null;
+    let isDualMesa = false;
+    let dualMesaGap = 18;
     let originalPositions = [];
     let time = 0;
+    let wavePhase = 0;
+    let bassEnvelope = 0;
+    let beatPulse = 0;
     let isTopView = false;
     let uiVisible = true;
     let lightHelpersVisible = false;
@@ -1077,18 +1111,27 @@
       // Material "Visual Perfeito": Espelho Negro Profundo
       const plateMaterial = new THREE.MeshStandardMaterial({
         color: 0x060609,
-        metalness: 0.96,
-        roughness: 0.14,
+        metalness: 0.94,
+        roughness: 0.10,
         emissive: 0x000000,
         emissiveIntensity: 0
       });
       plateMesh = new THREE.Mesh(plateGeometry, plateMaterial);
       scene.add(plateMesh);
 
-      // Grupo do Holograma 3D Eéreo sobre a Água (Zero Bacia, Zero Aro)
+      // Segunda Mesa (Duplicada — compartilha geometria e material, zero custo extra de física)
+      plateMesh2 = new THREE.Mesh(plateGeometry, plateMaterial);
+      plateMesh2.visible = false;
+      scene.add(plateMesh2);
+
+      // Grupo do Holograma 3D Etéreo sobre a Água (Zero Bacia, Zero Aro)
       sacredHologramGroup = new THREE.Group();
       sacredHologramGroup.visible = false;
       scene.add(sacredHologramGroup);
+
+      sacredHologramGroup2 = new THREE.Group();
+      sacredHologramGroup2.visible = false;
+      scene.add(sacredHologramGroup2);
 
       initSandParticles();
       initFluxParticles();
@@ -1144,6 +1187,10 @@
       sandPoints = new THREE.Points(geo, mat);
       sandPoints.visible = false;
       scene.add(sandPoints);
+
+      sandPoints2 = new THREE.Points(geo, mat);
+      sandPoints2.visible = false;
+      scene.add(sandPoints2);
     }
 
     function updateSandPhysics(effectiveHz, activeEnergy) {
@@ -1221,13 +1268,42 @@
     }
 
     function updateCamera() {
+      const extraDist = isDualMesa ? Math.max(0, (dualMesaGap - 14) * 0.72) : 0;
       if (isTopView) {
-        camera.position.set(0, 24, 0.001);
+        camera.position.set(0, 24 + extraDist * 1.15, 0.001);
         camera.lookAt(0, 0, 0);
       } else {
-        camera.position.set(0, 16, 19);
+        camera.position.set(0, 16 + extraDist * 0.65, 19 + extraDist * 0.85);
         camera.lookAt(0, 0, 0);
       }
+    }
+
+    function applyDualMesaLayout() {
+      if (!plateMesh || !plateMesh2) return;
+      if (isDualMesa) {
+        const halfGap = dualMesaGap / 2;
+        plateMesh.position.x = -halfGap;
+        plateMesh2.position.x = halfGap;
+        plateMesh2.visible = true;
+        if (sandPoints) sandPoints.position.x = -halfGap;
+        if (sandPoints2) {
+          sandPoints2.position.x = halfGap;
+          sandPoints2.visible = (activeMesa === 'chladni_sand');
+        }
+        if (sacredHologramGroup) sacredHologramGroup.position.x = -halfGap;
+        if (sacredHologramGroup2) {
+          sacredHologramGroup2.position.x = halfGap;
+          sacredHologramGroup2.visible = hologramActive;
+        }
+      } else {
+        plateMesh.position.x = 0;
+        plateMesh2.visible = false;
+        if (sandPoints) sandPoints.position.x = 0;
+        if (sandPoints2) sandPoints2.visible = false;
+        if (sacredHologramGroup) sacredHologramGroup.position.x = 0;
+        if (sacredHologramGroup2) sacredHologramGroup2.visible = false;
+      }
+      updateCamera();
     }
 
     // ============================================================================
@@ -1237,119 +1313,50 @@
       lightCounter++;
       const id = lightCounter;
 
-      const spotLight = new THREE.SpotLight(hex, intensity / 15, 45, (angleDeg * Math.PI) / 180, 0.65, 1.2);
+      const spotLight = new THREE.SpotLight(hex, intensity / 15, 55, (angleDeg * Math.PI) / 180, 0.65, 1.2);
       spotLight.position.set(pos[0], pos[1], pos[2]);
       spotLight.target.position.set(0, 0, 0);
       scene.add(spotLight);
       scene.add(spotLight.target);
 
-      const helperGeo = new THREE.SphereGeometry(0.18, 12, 12);
+      const helperGeo = new THREE.SphereGeometry(0.22, 12, 12);
       const helperMat = new THREE.MeshBasicMaterial({ color: hex });
       const helperMesh = new THREE.Mesh(helperGeo, helperMat);
       helperMesh.visible = lightHelpersVisible;
       spotLight.add(helperMesh);
 
-      // Card no Modal da Luminária
-      const card = document.createElement('div');
-      card.id = `card-${id}`;
-      card.className = "light-card p-3 rounded-2xl space-y-2.5 cursor-pointer";
-      card.innerHTML = `
-        <div class="flex justify-between items-center">
-          <div class="flex items-center gap-2">
-            <input type="color" id="cp-${id}" value="${hex}">
-            <span class="text-[9px] font-black text-white uppercase">Luminária ${id} (Arrastável 3D)</span>
-          </div>
-          <button onclick="event.stopPropagation(); removeLight(${id})" class="text-white/30 hover:text-red-500">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 6L6 18M6 6l12 12"/></svg>
-          </button>
-        </div>
-        <div class="grid grid-cols-3 gap-2 text-[8px] font-bold text-gray-400">
-          <div>
-            <div class="flex justify-between mb-0.5"><span>Força</span><span id="lbl-int-${id}" class="text-blue-400">${intensity}</span></div>
-            <input type="range" id="range-int-${id}" min="0" max="200" value="${intensity}" class="w-full">
-          </div>
-          <div>
-            <div class="flex justify-between mb-0.5"><span>Altura Y</span><span id="lbl-h-${id}" class="text-blue-400">${pos[1]}m</span></div>
-            <input type="range" id="range-h-${id}" min="0.5" max="14" step="0.5" value="${pos[1]}" class="w-full" title="Aproxima ou afasta a luminária da mesa">
-          </div>
-          <div>
-            <div class="flex justify-between mb-0.5"><span>Facho</span><span id="lbl-ang-${id}" class="text-[#d4af37]">${angleDeg}°</span></div>
-            <input type="range" id="range-ang-${id}" min="15" max="88" step="1" value="${angleDeg}" class="w-full" title="Facho: Raio Concentrado (15°) até Brilhante Aberto (88°)">
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-2 text-[8px] font-bold text-gray-400 pt-1">
-          <div>
-            <div class="flex justify-between mb-0.5"><span>Órbita Ângulo</span><span id="lbl-orb-${id}" class="text-cyan-300">0°</span></div>
-            <input type="range" id="range-orb-${id}" min="0" max="360" step="5" value="45" class="w-full" title="Gira a luminária em todos os ângulos ao redor da mesa">
-          </div>
-          <div>
-            <div class="flex justify-between mb-0.5"><span>Distância Centro</span><span id="lbl-rad-${id}" class="text-cyan-300">7.8m</span></div>
-            <input type="range" id="range-rad-${id}" min="1" max="14" step="0.5" value="7.8" class="w-full" title="Aproxima ou afasta a luz do centro da mesa">
-          </div>
-        </div>
-      `;
-
-      const container = document.getElementById('lights-list-modal');
-      if (container) container.appendChild(card);
-
-      const entry = { id, light: spotLight, helper: helperMesh, card, rawIntensity: intensity };
+      const entry = { id, light: spotLight, helper: helperMesh, rawIntensity: intensity, hex };
       lights.push(entry);
-
-      document.getElementById(`cp-${id}`).oninput = (e) => {
-        spotLight.color.set(e.target.value);
-        helperMesh.material.color.set(e.target.value);
-      };
-      document.getElementById(`range-int-${id}`).oninput = (e) => {
-        const val = parseFloat(e.target.value);
-        entry.rawIntensity = val;
-        spotLight.intensity = val / 15;
-        document.getElementById(`lbl-int-${id}`).innerText = Math.round(val);
-      };
-      document.getElementById(`range-h-${id}`).oninput = (e) => {
-        const h = parseFloat(e.target.value);
-        spotLight.position.y = h;
-        document.getElementById(`lbl-h-${id}`).innerText = h + 'm';
-      };
-      document.getElementById(`range-ang-${id}`).oninput = (e) => {
-        const deg = parseFloat(e.target.value);
-        spotLight.angle = (deg * Math.PI) / 180;
-        document.getElementById(`lbl-ang-${id}`).innerText = deg + '°';
-      };
-      
-      let curDist = Math.sqrt(pos[0]*pos[0] + pos[2]*pos[2]) || 7.5;
-      let curAngDeg = Math.round(Math.atan2(pos[2], pos[0]) * 180 / Math.PI);
-      if (curAngDeg < 0) curAngDeg += 360;
-      
-      const orbEl = document.getElementById(`range-orb-${id}`);
-      const radEl = document.getElementById(`range-rad-${id}`);
-      if (orbEl && radEl) {
-        orbEl.value = curAngDeg;
-        radEl.value = curDist.toFixed(1);
-        document.getElementById(`lbl-orb-${id}`).innerText = curAngDeg + '°';
-        document.getElementById(`lbl-rad-${id}`).innerText = curDist.toFixed(1) + 'm';
-
-        function updateLightPos() {
-          const deg = parseFloat(orbEl.value);
-          const r = parseFloat(radEl.value);
-          const rad = (deg * Math.PI) / 180;
-          spotLight.position.x = Math.cos(rad) * r;
-          spotLight.position.z = Math.sin(rad) * r;
-          document.getElementById(`lbl-orb-${id}`).innerText = Math.round(deg) + '°';
-          document.getElementById(`lbl-rad-${id}`).innerText = r.toFixed(1) + 'm';
-        }
-        orbEl.oninput = updateLightPos;
-        radEl.oninput = updateLightPos;
-      }
-      card.onclick = () => selectLight(entry);
-
       selectLight(entry);
     }
 
+    function syncActiveLightUI() {
+      const lbl = document.getElementById('active-light-label');
+      const cp = document.getElementById('active-light-color');
+      const hSlider = document.getElementById('active-light-h');
+      const hVal = document.getElementById('active-light-h-val');
+      const intSlider = document.getElementById('active-light-int');
+      const intVal = document.getElementById('active-light-int-val');
+
+      if (!selectedLightEntry || lights.length === 0) {
+        if (lbl) lbl.innerText = 'Sem Luzes';
+        return;
+      }
+      const idx = lights.indexOf(selectedLightEntry);
+      if (lbl) lbl.innerText = `Luminária ${idx + 1} / ${lights.length}`;
+      if (cp) cp.value = '#' + selectedLightEntry.light.color.getHexString();
+      if (hSlider) hSlider.value = selectedLightEntry.light.position.y.toFixed(1);
+      if (hVal) hVal.innerText = selectedLightEntry.light.position.y.toFixed(1) + 'm';
+      if (intSlider) intSlider.value = Math.round(selectedLightEntry.rawIntensity);
+      if (intVal) intVal.innerText = Math.round(selectedLightEntry.rawIntensity);
+    }
+
     function selectLight(entry) {
-      lights.forEach(l => l.card.classList.remove('active'));
       selectedLightEntry = entry;
-      entry.card.classList.add('active');
-      dragPlane.constant = -entry.light.position.y;
+      if (entry) {
+        dragPlane.constant = -entry.light.position.y;
+      }
+      syncActiveLightUI();
     }
 
     window.removeLight = function(id) {
@@ -1357,9 +1364,12 @@
       if (idx !== -1) {
         scene.remove(lights[idx].light.target);
         scene.remove(lights[idx].light);
-        lights[idx].card.remove();
-        if (selectedLightEntry === lights[idx]) selectedLightEntry = null;
         lights.splice(idx, 1);
+        if (lights.length > 0) {
+          selectLight(lights[Math.min(idx, lights.length - 1)]);
+        } else {
+          selectLight(null);
+        }
       }
     };
 
@@ -1455,14 +1465,14 @@
       } else if (resolvedKey === 'semente_vida' || resolvedKey === 'flor_vida_19') {
         ctx.beginPath(); ctx.arc(cx, cy, baseR * 0.38, 0, Math.PI * 2); ctx.stroke();
         for (let k = 0; k < 6; k++) {
-          const a = (k * 60) * Math.PI / 180;
+          const a = (k * 60 - 90) * Math.PI / 180;
           const px = cx + Math.cos(a) * (baseR * 0.38);
           const py = cy + Math.sin(a) * (baseR * 0.38);
           ctx.beginPath(); ctx.arc(px, py, baseR * 0.38, 0, Math.PI * 2); ctx.stroke();
         }
         if (resolvedKey === 'flor_vida_19') {
           for (let k = 0; k < 6; k++) {
-            const a = (k * 60) * Math.PI / 180;
+            const a = (k * 60 - 90) * Math.PI / 180;
             const px = cx + Math.cos(a) * (baseR * 0.76);
             const py = cy + Math.sin(a) * (baseR * 0.76);
             ctx.beginPath(); ctx.arc(px, py, baseR * 0.38, 0, Math.PI * 2); ctx.stroke();
@@ -1475,8 +1485,8 @@
         ctx.beginPath(); ctx.arc(cx, cy, baseR, 0, Math.PI * 2); ctx.stroke();
         const sq1 = [], sq2 = [];
         for (let k = 0; k < 4; k++) {
-          const a1 = (k * 90) * Math.PI / 180;
-          const a2 = (45 + k * 90) * Math.PI / 180;
+          const a1 = (k * 90 - 90) * Math.PI / 180;
+          const a2 = (k * 90 - 45) * Math.PI / 180;
           sq1.push({ x: cx + Math.cos(a1) * baseR, y: cy + Math.sin(a1) * baseR });
           sq2.push({ x: cx + Math.cos(a2) * baseR, y: cy + Math.sin(a2) * baseR });
         }
@@ -1491,7 +1501,7 @@
         const r1 = baseR * 0.4, r2 = baseR * 0.8;
         const centers = [{ x: cx, y: cy }];
         for (let k = 0; k < 6; k++) {
-          const a = (k * 60) * Math.PI / 180;
+          const a = (k * 60 - 90) * Math.PI / 180;
           centers.push({ x: cx + Math.cos(a) * r1, y: cy + Math.sin(a) * r1 });
           centers.push({ x: cx + Math.cos(a) * r2, y: cy + Math.sin(a) * r2 });
         }
@@ -1542,18 +1552,23 @@
     // ============================================================================
     function updateSacredHologram() {
       if (!sacredHologramGroup) return;
-      while (sacredHologramGroup.children.length > 0) {
-        const obj = sacredHologramGroup.children[0];
-        sacredHologramGroup.remove(obj);
-        if (obj.geometry) obj.geometry.dispose();
-      }
+      [sacredHologramGroup, sacredHologramGroup2].forEach(grp => {
+        if (!grp) return;
+        while (grp.children.length > 0) {
+          const obj = grp.children[0];
+          grp.remove(obj);
+          if (obj.geometry) obj.geometry.dispose();
+        }
+      });
 
       if (!hologramActive) {
         sacredHologramGroup.visible = false;
+        if (sacredHologramGroup2) sacredHologramGroup2.visible = false;
         return;
       }
 
       sacredHologramGroup.visible = true;
+      if (sacredHologramGroup2) sacredHologramGroup2.visible = isDualMesa;
 
       let resolvedKey = activeSacredMatrix;
       if (activeSacredMatrix === 'auto_atlas') {
@@ -1568,9 +1583,14 @@
       const nodeGeo = new THREE.SphereGeometry(0.12, 12, 12);
 
       pts.forEach(pt => {
-        const sphere = new THREE.Mesh(nodeGeo, nodeMat);
-        sphere.position.set(pt.x * sacredScale * halfSize * 0.88, 0.08, pt.z * sacredScale * halfSize * 0.88);
-        sacredHologramGroup.add(sphere);
+        const s1 = new THREE.Mesh(nodeGeo, nodeMat);
+        s1.position.set(pt.x * sacredScale * halfSize * 0.88, 0.08, pt.z * sacredScale * halfSize * 0.88);
+        sacredHologramGroup.add(s1);
+        if (sacredHologramGroup2) {
+          const s2 = new THREE.Mesh(nodeGeo, nodeMat);
+          s2.position.copy(s1.position);
+          sacredHologramGroup2.add(s2);
+        }
       });
     }
 
@@ -1692,8 +1712,10 @@
       raycaster.setFromCamera(mouse, camera);
       const pt = new THREE.Vector3();
       if (raycaster.ray.intersectPlane(dragPlane, pt)) {
-        selectedLightEntry.light.position.x = Math.max(-10, Math.min(10, pt.x));
-        selectedLightEntry.light.position.z = Math.max(-10, Math.min(10, pt.z));
+        const limitX = isDualMesa ? (dualMesaGap / 2 + 12) : 12;
+        selectedLightEntry.light.position.x = Math.max(-limitX, Math.min(limitX, pt.x));
+        selectedLightEntry.light.position.z = Math.max(-12, Math.min(12, pt.z));
+        syncActiveLightUI();
       }
     }
 
@@ -2043,6 +2065,7 @@
 
         // Visibilidade dos grãos de areia
         if (sandPoints) sandPoints.visible = (activeMesa === 'chladni_sand');
+        if (sandPoints2) sandPoints2.visible = (activeMesa === 'chladni_sand' && isDualMesa);
 
         // Atualiza Badges
         const labels = {
@@ -2066,17 +2089,42 @@
 
       if (tabBtnLights && tabBtnSacred) {
         tabBtnLights.onclick = () => {
-          tabBtnLights.className = "px-4 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-wider transition-all bg-blue-600 text-white shadow-lg flex items-center gap-1.5";
-          tabBtnSacred.className = "px-4 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-wider transition-all text-gray-400 hover:text-white flex items-center gap-1.5";
+          tabBtnLights.className = "px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider transition-all bg-blue-600 text-white shadow flex items-center gap-1";
+          tabBtnSacred.className = "px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider transition-all text-gray-400 hover:text-white flex items-center gap-1";
           tabContentLights.classList.remove('hidden');
           tabContentSacred.classList.add('hidden');
+          tabContentSacred.classList.remove('flex');
         };
         tabBtnSacred.onclick = () => {
-          tabBtnSacred.className = "px-4 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-wider transition-all bg-gradient-to-r from-blue-600 to-cyan-600 text-white shadow-lg flex items-center gap-1.5";
-          tabBtnLights.className = "px-4 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-wider transition-all text-gray-400 hover:text-white flex items-center gap-1.5";
+          tabBtnSacred.className = "px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider transition-all bg-gradient-to-r from-blue-600 to-cyan-600 text-white shadow flex items-center gap-1";
+          tabBtnLights.className = "px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider transition-all text-gray-400 hover:text-white flex items-center gap-1";
           tabContentSacred.classList.remove('hidden');
+          tabContentSacred.classList.add('flex');
           tabContentLights.classList.add('hidden');
           drawSacredGeometryCanvas();
+        };
+      }
+
+      // Navegação por Setas da Geometria Sagrada
+      const sacredKeysOrder = [
+        'ponto_central_1', 'vesica_piscis', 'triquetra', 'cruz_harmonica',
+        'pentagrama', 'semente_vida', 'saraceni_8', 'metatron_13',
+        'flor_vida_19', 'auto_atlas'
+      ];
+      const btnPrevSacred = document.getElementById('btn-prev-sacred');
+      const btnNextSacred = document.getElementById('btn-next-sacred');
+      if (btnPrevSacred) {
+        btnPrevSacred.onclick = () => {
+          const idx = sacredKeysOrder.indexOf(activeSacredMatrix);
+          const nextIdx = (idx - 1 + sacredKeysOrder.length) % sacredKeysOrder.length;
+          onSacredMatrixChange(sacredKeysOrder[nextIdx]);
+        };
+      }
+      if (btnNextSacred) {
+        btnNextSacred.onclick = () => {
+          const idx = sacredKeysOrder.indexOf(activeSacredMatrix);
+          const nextIdx = (idx + 1) % sacredKeysOrder.length;
+          onSacredMatrixChange(sacredKeysOrder[nextIdx]);
         };
       }
 
@@ -2139,13 +2187,16 @@
 
         const mat = SACRED_MATRICES[resolvedKey] || SACRED_MATRICES['ponto_central_1'];
 
+        const navTitle = document.getElementById('sacred-nav-title');
         if (activeSacredMatrix === 'auto_atlas') {
           if (hudBadge) hudBadge.innerText = "⚡ AUTO: Ressonância Atlas";
+          if (navTitle) navTitle.innerText = `⚡ AUTO (${mat.name})`;
           const desc = `<span class="text-[#d4af37] font-black uppercase block mb-0.5">Ressonância Automática:</span>Sincronizado ativamente com Atlas Hz. Padrão atual: ${mat.name} (${mat.points.length} nós de vibração).`;
           if (infoBox) infoBox.innerHTML = desc;
           if (modalInfo) modalInfo.innerHTML = desc;
         } else {
           if (hudBadge) hudBadge.innerText = `${mat.icon} ${mat.name}`;
+          if (navTitle) navTitle.innerText = `${mat.icon} ${mat.name}`;
           const desc = `<span class="text-[#d4af37] font-black uppercase block mb-0.5">${mat.name}:</span>${mat.description} (${mat.points.length} nós de excitação).`;
           if (infoBox) infoBox.innerHTML = desc;
           if (modalInfo) modalInfo.innerHTML = desc;
@@ -2248,17 +2299,103 @@
         particleSystem.material.opacity = PARAMS.genFlux ? 0.85 : 0;
       };
 
-      // 5. MODAL DA LUMINÁRIA & ESTÚDIO DE LUZES 3D
+      // 5. MODAL DA LUMINÁRIA & ESTÚDIO COMPACTO 3D
       const modalLights = document.getElementById('modal-lights-studio');
-      document.getElementById('nav-btn-lights').onclick = () => modalLights.classList.remove('hidden');
-      document.getElementById('btn-open-lights-modal').onclick = () => modalLights.classList.remove('hidden');
+      document.getElementById('nav-btn-lights').onclick = () => { modalLights.classList.remove('hidden'); syncActiveLightUI(); };
+      document.getElementById('btn-open-lights-modal').onclick = () => { modalLights.classList.remove('hidden'); syncActiveLightUI(); };
       document.getElementById('close-lights-modal').onclick = () => modalLights.classList.add('hidden');
 
       document.getElementById('toggle-light-helpers').onclick = (e) => {
         lightHelpersVisible = !lightHelpersVisible;
         lights.forEach(l => l.helper.visible = lightHelpersVisible);
-        e.target.innerText = lightHelpersVisible ? "Visível: ON" : "Visível: OFF";
+        e.target.innerText = lightHelpersVisible ? "Pontos: ON" : "Pontos: OFF";
       };
+
+      // Controle Simplificado da Luminária Ativa (Setas, D-Pad, Altura, Brilho)
+      document.getElementById('btn-prev-light').onclick = () => {
+        if (lights.length === 0) return;
+        const idx = lights.indexOf(selectedLightEntry);
+        selectLight(lights[(idx - 1 + lights.length) % lights.length]);
+      };
+      document.getElementById('btn-next-light').onclick = () => {
+        if (lights.length === 0) return;
+        const idx = lights.indexOf(selectedLightEntry);
+        selectLight(lights[(idx + 1) % lights.length]);
+      };
+      document.getElementById('btn-remove-active-light').onclick = () => {
+        if (selectedLightEntry) removeLight(selectedLightEntry.id);
+      };
+      document.getElementById('active-light-color').oninput = (e) => {
+        if (!selectedLightEntry) return;
+        selectedLightEntry.light.color.set(e.target.value);
+        selectedLightEntry.helper.material.color.set(e.target.value);
+      };
+      document.getElementById('active-light-h').oninput = (e) => {
+        if (!selectedLightEntry) return;
+        const h = parseFloat(e.target.value);
+        selectedLightEntry.light.position.y = h;
+        dragPlane.constant = -h;
+        document.getElementById('active-light-h-val').innerText = h.toFixed(1) + 'm';
+      };
+      document.getElementById('active-light-int').oninput = (e) => {
+        if (!selectedLightEntry) return;
+        const val = parseFloat(e.target.value);
+        selectedLightEntry.rawIntensity = val;
+        selectedLightEntry.light.intensity = val / 15;
+        document.getElementById('active-light-int-val').innerText = Math.round(val);
+      };
+
+      // D-Pad Direcional: Cima/Baixo (frente/trás + leve altura), Esquerda/Direita (gira 360°)
+      function moveActiveLightDpad(dx, dz, dy, dAngleDeg) {
+        if (!selectedLightEntry) return;
+        const pos = selectedLightEntry.light.position;
+        if (dAngleDeg !== 0) {
+          const rad = (dAngleDeg * Math.PI) / 180;
+          const cos = Math.cos(rad), sin = Math.sin(rad);
+          const nx = pos.x * cos - pos.z * sin;
+          const nz = pos.x * sin + pos.z * cos;
+          pos.x = nx;
+          pos.z = nz;
+        }
+        pos.x += dx;
+        pos.z = Math.max(-14, Math.min(14, pos.z + dz));
+        pos.y = Math.max(0.5, Math.min(14, pos.y + dy));
+        dragPlane.constant = -pos.y;
+        syncActiveLightUI();
+      }
+      document.getElementById('dpad-up').onclick = () => moveActiveLightDpad(0, -1.0, 0.3, 0);
+      document.getElementById('dpad-down').onclick = () => moveActiveLightDpad(0, 1.0, -0.3, 0);
+      document.getElementById('dpad-left').onclick = () => moveActiveLightDpad(0, 0, 0, -18);
+      document.getElementById('dpad-right').onclick = () => moveActiveLightDpad(0, 0, 0, 18);
+      document.getElementById('dpad-center').onclick = () => {
+        if (!selectedLightEntry) return;
+        selectedLightEntry.light.position.set(0, 4.5, 4.5);
+        syncActiveLightUI();
+      };
+
+      // Duplicar Mesa e Afastamento
+      const btnDualMesa = document.getElementById('btn-dual-mesa');
+      const dualGapBox = document.getElementById('dual-mesa-gap-box');
+      const sliderDualGap = document.getElementById('slider-dual-gap');
+      const valDualGap = document.getElementById('val-dual-gap');
+      if (btnDualMesa) {
+        btnDualMesa.onclick = () => {
+          isDualMesa = !isDualMesa;
+          btnDualMesa.innerText = isDualMesa ? "2 Mesas (ON)" : "1 Mesa";
+          btnDualMesa.className = isDualMesa
+            ? "px-3 py-1 rounded-xl bg-amber-500 text-black font-black text-[8px] uppercase shadow"
+            : "px-3 py-1 rounded-xl bg-white/10 text-gray-300 border border-white/20 text-[8px] font-black uppercase";
+          if (dualGapBox) dualGapBox.classList.toggle('hidden', !isDualMesa);
+          applyDualMesaLayout();
+        };
+      }
+      if (sliderDualGap) {
+        sliderDualGap.oninput = (e) => {
+          dualMesaGap = parseFloat(e.target.value);
+          if (valDualGap) valDualGap.innerText = dualMesaGap + 'm';
+          applyDualMesaLayout();
+        };
+      }
 
       // Adicionar Nova Luz
       document.getElementById('add-light-modal-btn').onclick = () => {
@@ -2523,20 +2660,33 @@
         let peakIdx = minBin;
         let bandEnergy = 0;
         let count = 0;
+        let bassSum = 0;
+        let bassCount = 0;
+        const bassMaxBin = Math.min(maxBin, Math.floor(220 / binWidth));
 
         for (let i = minBin; i <= maxBin; i++) {
           const val = dataArray[i];
           bandEnergy += val * val;
           count++;
+          if (i <= bassMaxBin) {
+            bassSum += val * val;
+            bassCount++;
+          }
           if (val > peakVal) {
             peakVal = val;
             peakIdx = i;
           }
         }
 
-        // Combina energia FFT + pressão acústica real do TimeDomain (capta voz, graves e PC)
+        const bassRaw = Math.sqrt(bassSum / Math.max(1, bassCount)) / 255.0;
+        bassEnvelope = bassRaw > bassEnvelope
+          ? bassEnvelope * 0.55 + bassRaw * 0.45
+          : bassEnvelope * 0.88 + bassRaw * 0.12;
+        beatPulse = Math.max(beatPulse * 0.82, Math.max(0, bassRaw - bassEnvelope * 0.85) * 2.8);
+
+        // Combina energia FFT + pressão acústica real do TimeDomain + pulso de grave
         const fftRms = Math.sqrt(bandEnergy / Math.max(1, count)) / 255.0;
-        const activeRms = Math.max(fftRms, timeRms * 2.2);
+        const activeRms = Math.max(fftRms, timeRms * 2.2, bassEnvelope * 1.15);
 
         // Atualização contínua do VU Meter no painel lateral (throttled)
         if (!cachedHudEls) {
@@ -2573,11 +2723,12 @@
           }
 
           const rawHz = Math.max(55, fineIdx * binWidth);
-          const targetVol = Math.min(2.0, activeRms * (PARAMS.gain / 6.5));
-          smoothedVolume = smoothedVolume * mem + targetVol * (1 - mem);
+          const targetVol = Math.min(2.0, (activeRms + beatPulse * 0.35) * (PARAMS.gain / 6.5));
+          const smoothFactor = Math.max(0.45, mem);
+          smoothedVolume = smoothedVolume * smoothFactor + targetVol * (1 - smoothFactor);
 
           if (rawHz >= 45 && rawHz <= 3500) {
-            currentHz = currentHz * (mem * 0.55) + rawHz * (1 - mem * 0.55);
+            currentHz = currentHz * 0.82 + rawHz * 0.18;
           }
         } else {
           smoothedVolume *= (0.82 + mem * 0.12);
@@ -2643,8 +2794,8 @@
       const mat = plateMesh.material;
       if (PARAMS.mirrorMode && !PARAMS.proBloom) {
         mat.color.setHex(activeMesa === 'chladni_sand' ? 0x050508 : 0x060609);
-        mat.metalness = activeMesa === 'chladni_sand' ? 0.75 : 0.96;
-        mat.roughness = activeMesa === 'chladni_sand' ? 0.35 : 0.14;
+        mat.metalness = activeMesa === 'chladni_sand' ? 0.75 : 0.94;
+        mat.roughness = activeMesa === 'chladni_sand' ? 0.35 : 0.10;
         mat.emissive.setHex(0x000000);
         mat.emissiveIntensity = 0;
       } else {
@@ -2667,10 +2818,14 @@
         drawSacredGeometryCanvas();
       }
 
-      // Cálculo de volume ativo e escala por frequência
-      let fluidVol = Math.min(1.0, smoothedVolume * (PARAMS.gain / 35.0));
-      const freqScale = Math.min(1.0, Math.sqrt(350.0 / Math.max(100.0, effectiveHz || 432)));
-      fluidVol *= freqScale;
+      // Cálculo de volume ativo no flow musical/harmônico (contínuo em todas as frequências)
+      const isToneActive = isPresetActive || manualHz > 0;
+      const harmonicBreath = isToneActive ? (0.72 + 0.28 * Math.sin(time * 2.4)) : (1.0 + beatPulse * 0.55);
+      let fluidVol = Math.min(1.15, smoothedVolume * (PARAMS.gain / 30.0) * harmonicBreath);
+      if (activeStreamType === null && !isToneActive) {
+        bassEnvelope *= 0.85;
+        beatPulse *= 0.80;
+      }
 
       if (activeMesa === 'chladni_sand') {
         // ====================================================================
@@ -2701,81 +2856,89 @@
         const pts = matrix.points;
         const isSingleCenter = (pts.length === 1 && pts[0].x === 0 && pts[0].z === 0);
 
-        // 2. Excitação dos Pontos Nodais em hField
+        // 2. Excitação Contínua em Velocidade (vField) — Sem saltos de fase e sem craquelado
         if (fluidVol > 0.0005 && effectiveHz > 5) {
-          const bp = time * Math.min(3000, Math.max(20, effectiveHz)) * 0.012;
+          const omega = 0.095 + Math.min(0.24, (effectiveHz / 1200) * 0.16);
+          wavePhase += omega;
 
           if (isSingleCenter) {
-            // 1 Ponto Central Puro: injeção Gaussiana ampla e orgânica (sem pico artificial)
+            // 1 Ponto Central Puro: kernel Gaussiano largo e suave em velocidade
             const cx = Math.floor(res / 2);
             const cy = Math.floor(res / 2);
-            const drive = Math.sin(bp) * fluidVol * 0.28;
-            for (let dy = -4; dy <= 4; dy++) {
-              for (let dx = -4; dx <= 4; dx++) {
+            const drive = Math.sin(wavePhase) * fluidVol * 0.085;
+            for (let dy = -5; dy <= 5; dy++) {
+              for (let dx = -5; dx <= 5; dx++) {
                 const d2 = dx * dx + dy * dy;
-                if (d2 <= 16) {
-                  const weight = Math.exp(-d2 / 5.5);
+                if (d2 <= 25) {
+                  const weight = Math.exp(-d2 / 9.0);
                   const idx = (cy + dy) * gRes + (cx + dx);
-                  hField[idx] += drive * weight;
+                  vField[idx] += drive * weight;
                 }
               }
             }
           } else {
-            // Matriz Sagrada: cada nó geométrico injeta energia na malha d'água
+            // Matriz Sagrada: cada nó geométrico injeta onda suave em velocidade
             for (let p = 0; p < pts.length; p++) {
               const pt = pts[p];
-              // Coordenadas escaladas pela abertura:
               const cx = Math.round((0.5 + pt.x * sacredScale * 0.42) * res);
               const cy = Math.round((0.5 + pt.z * sacredScale * 0.42) * res);
-              if (cx >= 2 && cx < res - 2 && cy >= 2 && cy < res - 2) {
-                const impulse = Math.sin(bp + (pt.phase || 0)) * fluidVol * (pt.weight || 1.0) * 0.35;
-                for (let dy = -1; dy <= 1; dy++) {
-                  for (let dx = -1; dx <= 1; dx++) {
-                    const idx = (cy + dy) * gRes + (cx + dx);
-                    const w = (dx === 0 && dy === 0) ? 1.0 : 0.5;
-                    hField[idx] += impulse * w;
+              if (cx >= 4 && cx < res - 4 && cy >= 4 && cy < res - 4) {
+                const impulse = Math.sin(wavePhase + (pt.phase || 0)) * fluidVol * (pt.weight || 1.0) * 0.075;
+                for (let dy = -3; dy <= 3; dy++) {
+                  for (let dx = -3; dx <= 3; dx++) {
+                    const d2 = dx * dx + dy * dy;
+                    if (d2 <= 9) {
+                      const idx = (cy + dy) * gRes + (cx + dx);
+                      vField[idx] += impulse * Math.exp(-d2 / 3.5);
+                    }
                   }
                 }
               }
             }
           }
 
-          // Se for Mesa 3 (Fusão Híbrida), injeta excitação nodal de Chladni acoplada
+          // Se for Mesa 3 (Fusão Híbrida), injeta excitação nodal de Chladni suave em vField
           if (activeMesa === 'fusion_cymatic') {
-            const osc = Math.sin(time * 16);
+            const osc = Math.sin(wavePhase * 0.85);
             for (let y = 2; y < gRes - 2; y += 2) {
               const nz = (y / res) * 2 - 1;
               const row = y * gRes;
               for (let x = 2; x < gRes - 2; x += 2) {
                 const nx = (x / res) * 2 - 1;
                 const cVal = Math.abs(evalChladni(nx, nz, modeInfo.m, modeInfo.n, modeInfo.sign));
-                if (cVal < 0.12) {
-                  const strength = (0.12 - cVal) / 0.12;
-                  hField[row + x] += osc * strength * fluidVol * 0.18;
+                if (cVal < 0.14) {
+                  const strength = (0.14 - cVal) / 0.14;
+                  vField[row + x] += osc * strength * fluidVol * 0.045;
                 }
               }
             }
           }
         }
 
-        // 3. Propagação de Onda Discreta 2D (Zero Math.sqrt, Tabela PML Pré-Calculada + Sleep em Silêncio)
+        // 3. Propagação de Onda Discreta 2D Suave (Viscosidade + PML Radial, Zero Craquelado)
         let meshDirty = false;
         if (fluidVol >= 0.0005) {
           waterWasActive = true;
           meshDirty = true;
-          const ds = 0.988 - (PARAMS.stability || 0) * 0.004;
-          const ws = 0.46 + (PARAMS.stability || 0) * 0.08;
+          const ds = 0.985 - (PARAMS.stability || 0) * 0.004;
+          const ws = 0.24 + (PARAMS.stability || 0) * 0.06;
           for (let sub = 0; sub < 2; sub++) {
             for (let y = 1; y < gRes - 1; y++) {
               const row = y * gRes;
               for (let x = 1; x < gRes - 1; x++) {
                 const i = row + x;
+                const avg = (hField[i - 1] + hField[i + 1] + hField[i - gRes] + hField[i + gRes]) * 0.25;
                 const edgeDamp = ds * pmlField[i];
-                vField[i] = (vField[i] + ((hField[i - 1] + hField[i + 1] + hField[i - gRes] + hField[i + gRes]) * 0.25 - hField[i]) * ws) * edgeDamp;
+                vField[i] = (vField[i] + (avg - hField[i]) * ws) * edgeDamp;
               }
             }
-            for (let i = 0; i < total; i++) {
-              hField[i] += vField[i];
+            for (let y = 1; y < gRes - 1; y++) {
+              const row = y * gRes;
+              for (let x = 1; x < gRes - 1; x++) {
+                const i = row + x;
+                const avg = (hField[i - 1] + hField[i + 1] + hField[i - gRes] + hField[i + gRes]) * 0.25;
+                hField[i] = (hField[i] + vField[i]) * 0.96 + avg * 0.04;
+              }
             }
           }
 
