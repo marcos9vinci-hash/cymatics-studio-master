@@ -1966,12 +1966,12 @@
           const sel = document.getElementById('mic-device-select');
           const devId = sel ? sel.value : 'default';
           const audioCfg = {
-            echoCancellation: false,
-            noiseSuppression: false,
+            echoCancellation: true,
+            noiseSuppression: true,
             autoGainControl: true
           };
           if (devId && devId !== 'default') {
-            audioCfg.deviceId = { exact: devId };
+            audioCfg.deviceId = { ideal: devId };
           }
           try {
             stream = await navigator.mediaDevices.getUserMedia({ audio: audioCfg });
